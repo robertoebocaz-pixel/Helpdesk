@@ -49,9 +49,12 @@
     margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line);
     text-align: center; font-size: 12.5px; color: var(--muted);
   }
+  .portal-links-stack {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 6px;
+  }
   .portal-link {
     color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: underline;
-    background: none; border: none; font-family: inherit; font-size: 13px; margin-top: 6px;
+    background: none; border: none; font-family: inherit; font-size: 13px;
     padding: 4px 8px;
   }
   .portal-link:hover { color: var(--accent-hover); }
@@ -211,7 +214,7 @@
   .summary-card .val { font-size: 22px; font-weight: 600; color: var(--ink); }
   .summary-card .sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
 
-  /* ===== GRÁFICOS MÁS VISTOSOS (DONA SVG + BARRAS CON DEGRADADO) ====== */
+  /* ===== GRÁFICOS (DONA SVG + BARRAS CON DEGRADADO) ====== */
   .donut-wrap {
     display: flex; align-items: center; justify-content: space-around;
     gap: 20px; padding: 10px 6px; flex-wrap: wrap;
@@ -318,6 +321,7 @@
     box-shadow: 0 20px 40px rgba(0,0,0,0.3);
   }
   .modal-content.sm { max-width: 460px; }
+  .modal-content.md { max-width: 640px; }
   .modal-header {
     display: flex; justify-content: space-between; align-items: center; gap: 10px;
     margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
@@ -363,8 +367,11 @@
     <div class="login-error" id="login-error">Usuario o contraseña incorrectos</div>
     <button class="btn btn-primary btn-block" id="btnLogin" style="margin-top:20px" onclick="doLogin()">Iniciar Sesión</button>
     <div class="portal-divider">
-      ¿Eres colaborador y necesitas ayuda de TI?<br>
-      <button type="button" class="portal-link" onclick="openPortalModal()">Ingresar solicitud sin iniciar sesión</button>
+      ¿Eres colaborador y necesitas ayuda de TI?
+      <div class="portal-links-stack">
+        <button type="button" class="portal-link" onclick="openPortalModal()">Ingresar solicitud sin iniciar sesión</button>
+        <button type="button" class="portal-link" onclick="openSeguimientoModal()">Hacer seguimiento o chatear sobre un ticket</button>
+      </div>
       <div class="conn-status-wrap">
         <span class="conn-pill" id="loginConnBadge">
           <span id="loginConnIcon">
@@ -419,7 +426,13 @@
           <option value="7">Últimos 7 días</option>
         </select>
       </div>
-      <button class="btn btn-primary btn-sm" onclick="cargarTickets()">Actualizar métricas</button>
+      <div class="btn-group-wrap">
+        <button class="btn btn-success btn-sm" onclick="generarReporteEjecutivo()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          Descargar Reporte Ejecutivo (PDF / Imprimir)
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="cargarTickets()">Actualizar métricas</button>
+      </div>
     </div>
 
     <div class="summary-row" id="dash-kpis"></div>
@@ -436,7 +449,7 @@
       </div>
     </div>
 
-    <!-- GRÁFICOS DE BARRAS VISTOSOS: USUARIOS Y CATEGORÍAS -->
+    <!-- GRÁFICOS DE BARRAS: USUARIOS Y CATEGORÍAS -->
     <div class="dash-grid">
       <div class="card">
         <h2>Usuarios que más tickets solicitan</h2>
@@ -692,7 +705,7 @@
   </footer>
 </div>
 
-<!-- MODAL DETALLE Y RESPUESTA DE TICKET -->
+<!-- MODAL DETALLE Y RESPUESTA DE TICKET (SOPORTE) -->
 <div class="modal" id="ticketModal">
   <div class="modal-content">
     <div class="modal-header">
@@ -761,7 +774,7 @@
   </div>
 </div>
 
-<!-- MODAL PORTAL PÚBLICO COLABORADORES -->
+<!-- MODAL PORTAL PÚBLICO COLABORADORES (NUEVA SOLICITUD) -->
 <div class="modal" id="portalModal">
   <div class="modal-content sm">
     <div class="modal-header">
@@ -774,6 +787,59 @@
       <div><label>Asunto *</label><input id="p-asunto" placeholder="Ej: No puedo imprimir o acceder al ERP"></div>
       <div><label>Detalle del problema *</label><textarea id="p-desc" rows="4" placeholder="Describe qué ocurre..."></textarea></div>
       <button class="btn btn-primary" id="btnPortalEnviar" onclick="enviarTicketPortal()">Enviar Solicitud</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SEGUIMIENTO Y CHAT PÚBLICO PARA COLABORADORES -->
+<div class="modal" id="seguimientoModal">
+  <div class="modal-content md">
+    <div class="modal-header">
+      <h3>Seguimiento y Chat en Línea de Ticket</h3>
+      <button class="close-btn" onclick="closeSeguimientoModal()">×</button>
+    </div>
+
+    <div class="form-grid" style="margin-bottom:10px">
+      <div>
+        <label>N° de Ticket *</label>
+        <input id="seg-numero" placeholder="Ej: 105 o TKT-105" onkeydown="if(event.key==='Enter')buscarTicketPublico()">
+      </div>
+      <div>
+        <label>Correo con el que creaste el ticket *</label>
+        <input type="email" id="seg-correo" placeholder="carlos@empresa.cl" onkeydown="if(event.key==='Enter')buscarTicketPublico()">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <button class="btn btn-primary" id="btnBuscarSeg" onclick="buscarTicketPublico()">Consultar Ticket</button>
+    </div>
+
+    <div id="seg-error" class="login-error" style="margin-bottom:12px"></div>
+
+    <div id="seg-detalle-wrap" class="hidden">
+      <div style="background:#f8f9fb;border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+          <strong id="seg-titulo" style="font-size:15px;color:var(--ink)"></strong>
+          <span id="seg-estado-badge"></span>
+        </div>
+        <div style="font-size:12.5px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap">
+          <span><strong>Categoría:</strong> <span id="seg-categoria"></span></span>
+          <span><strong>Prioridad:</strong> <span id="seg-prioridad"></span></span>
+          <span><strong>Agente asignado:</strong> <span id="seg-agente"></span></span>
+        </div>
+      </div>
+
+      <h4 style="font-size:13px;color:var(--ink);margin-bottom:6px">Chat con Soporte TI</h4>
+      <div class="thread-box" id="seg-mensajes" style="max-height:260px"></div>
+
+      <div style="display:flex;gap:8px;align-items:flex-end">
+        <div style="flex:1">
+          <textarea id="seg-nuevo-msg" rows="2" placeholder="Escribe aquí para responder o agregar más antecedentes..." onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();enviarMensajePublico();}"></textarea>
+        </div>
+        <button class="btn btn-success" id="btnEnviarSegMsg" onclick="enviarMensajePublico()" style="height:56px">Enviar</button>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:6px">
+        El chat se actualiza automáticamente cada 15 segundos mientras esta ventana esté abierta.
+      </div>
     </div>
   </div>
 </div>
@@ -804,6 +870,8 @@ let logoTemp = null;
 let loginBgTemp = null;
 let currentTopPanel = null;
 let autoRefreshTimer = null;
+let segChatTimer = null;
+let segTicketActivo = null;
 
 function esc(t) {
   return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({
@@ -1413,10 +1481,11 @@ function generarRecomendacionesTI(list, topCats, topUsers, rowsAgentes) {
 }
 
 // ==========================================================
-// DASHBOARD INTERACTIVO
+// DATOS ANALÍTICOS COMPARTIDOS (DASHBOARD Y REPORTE EJECUTIVO)
 // ==========================================================
-function renderDashboard() {
+function calcularAnaliticaDashboard() {
   const dias = document.getElementById('dash-periodo')?.value || 'todos';
+  const periodoLabel = dias === 'todos' ? 'Todo el historial' : dias === '30' ? 'Últimos 30 días' : 'Últimos 7 días';
   const limite = dias === 'todos' ? 0 : Date.now() - Number(dias) * 86400000;
   const list = ticketsCache.filter(t => !limite || new Date(t.creado_en).getTime() >= limite);
 
@@ -1425,6 +1494,50 @@ function renderDashboard() {
   const progreso = list.filter(t => t.estado === 'En Progreso').length;
   const resueltos = list.filter(t => t.estado === 'Resuelto' || t.estado === 'Cerrado').length;
   const pctRes = total > 0 ? Math.round((resueltos / total) * 100) : 0;
+
+  const porUsuario = new Map();
+  list.forEach(t => {
+    const k = t.solicitante_correo || t.solicitante_nombre;
+    const prev = porUsuario.get(k) || { nombre: t.solicitante_nombre, correo: t.solicitante_correo, count: 0 };
+    prev.count++;
+    porUsuario.set(k, prev);
+  });
+  const topUsers = Array.from(porUsuario.values()).sort((a, b) => b.count - a.count).slice(0, 7);
+
+  const porCat = new Map();
+  list.forEach(t => {
+    const c = t.categoria || 'Sin categoría';
+    porCat.set(c, (porCat.get(c) || 0) + 1);
+  });
+  const topCats = Array.from(porCat.entries()).sort((a, b) => b[1] - a[1]);
+
+  const agentes = appConfig.usuarios || [];
+  const rows = agentes.map(ag => {
+    const asignados = list.filter(t => t.agente_user === ag.user);
+    const cerrados = asignados.filter(t => t.estado === 'Resuelto' || t.estado === 'Cerrado');
+    const activos = asignados.length - cerrados.length;
+    const tasa = asignados.length > 0 ? Math.round((cerrados.length / asignados.length) * 100) : 0;
+
+    const tiempos = cerrados
+      .filter(t => t.resuelto_en && t.creado_en)
+      .map(t => (new Date(t.resuelto_en) - new Date(t.creado_en)) / 3600000)
+      .filter(h => h >= 0);
+    const promHoras = tiempos.length
+      ? (tiempos.reduce((a, b) => a + b, 0) / tiempos.length).toFixed(1) + ' hrs'
+      : '—';
+
+    return { ag, total: asignados.length, cerrados: cerrados.length, activos, tasa, promHoras };
+  }).sort((a, b) => b.cerrados - a.cerrados);
+
+  const recs = generarRecomendacionesTI(list, topCats, topUsers, rows);
+  return { list, periodoLabel, total, abiertos, progreso, resueltos, pctRes, topUsers, topCats, rows, recs };
+}
+
+// ==========================================================
+// DASHBOARD INTERACTIVO
+// ==========================================================
+function renderDashboard() {
+  const { list, total, abiertos, progreso, resueltos, pctRes, topUsers, topCats, rows, recs } = calcularAnaliticaDashboard();
 
   document.getElementById('dash-kpis').innerHTML = `
     <div class="summary-card"><div class="lbl">Total Tickets</div><div class="val">${total}</div><div class="sub">En período seleccionado</div></div>
@@ -1446,16 +1559,7 @@ function renderDashboard() {
     { label: 'Baja', count: list.filter(t => t.prioridad === 'Baja').length, color: '#16a34a' }
   ], total, 'Prioridad');
 
-  const porUsuario = new Map();
-  list.forEach(t => {
-    const k = t.solicitante_correo || t.solicitante_nombre;
-    const prev = porUsuario.get(k) || { nombre: t.solicitante_nombre, correo: t.solicitante_correo, count: 0 };
-    prev.count++;
-    porUsuario.set(k, prev);
-  });
-  const topUsers = Array.from(porUsuario.values()).sort((a, b) => b.count - a.count).slice(0, 7);
   const maxUser = topUsers[0]?.count || 1;
-
   document.getElementById('chart-usuarios').innerHTML = topUsers.length
     ? `<div class="bar-list">${topUsers.map((u, idx) => `
         <div class="bar-item" onclick="filtrarDesdeDashboard('texto', '${esc(u.correo)}')" title="Clic para ver sus tickets">
@@ -1468,14 +1572,7 @@ function renderDashboard() {
       `).join('')}</div>`
     : '<div class="empty">Sin datos en este período</div>';
 
-  const porCat = new Map();
-  list.forEach(t => {
-    const c = t.categoria || 'Sin categoría';
-    porCat.set(c, (porCat.get(c) || 0) + 1);
-  });
-  const topCats = Array.from(porCat.entries()).sort((a, b) => b[1] - a[1]);
   const maxCat = topCats[0]?.[1] || 1;
-
   document.getElementById('chart-categorias').innerHTML = topCats.length
     ? `<div class="bar-list">${topCats.map(([cat, cnt], idx) => `
         <div class="bar-item" onclick="filtrarDesdeDashboard('categoria', '${esc(cat)}')" title="Clic para filtrar por esta categoría">
@@ -1488,25 +1585,6 @@ function renderDashboard() {
       `).join('')}</div>`
     : '<div class="empty">Sin datos en este período</div>';
 
-  const agentes = appConfig.usuarios || [];
-  const rows = agentes.map(ag => {
-    const asignados = list.filter(t => t.agente_user === ag.user);
-    const cerrados = asignados.filter(t => t.estado === 'Resuelto' || t.estado === 'Cerrado');
-    const activos = asignados.length - cerrados.length;
-    const tasa = asignados.length > 0 ? Math.round((cerrados.length / asignados.length) * 100) : 0;
-
-    const tiempos = cerrados
-      .filter(t => t.resuelto_en && t.creado_en)
-      .map(t => (new Date(t.resuelto_en) - new Date(t.creado_en)) / 3600000)
-      .filter(h => h >= 0);
-    const promHoras = tiempos.length
-      ? (tiempos.reduce((a, b) => a + b, 0) / tiempos.length).toFixed(1) + ' hrs'
-      : '—';
-
-    return { ag, total: asignados.length, cerrados: cerrados.length, activos, tasa, promHoras };
-  }).sort((a, b) => b.cerrados - a.cerrados);
-
-  const recs = generarRecomendacionesTI(list, topCats, topUsers, rows);
   document.getElementById('rec-count-badge').textContent = `${recs.length} sugerencia${recs.length === 1 ? '' : 's'}`;
   document.getElementById('dash-recomendaciones').innerHTML = recs.map(r => `
     <div class="rec-box ${r.cls}">
@@ -1562,6 +1640,291 @@ function renderDashboard() {
       </tbody>
     </table>
   `;
+}
+
+// ==========================================================
+// REPORTE EJECUTIVO DETALLADO PARA JEFATURAS (CON GRÁFICOS Y LOGO)
+// ==========================================================
+function generarReporteEjecutivo() {
+  const { list, periodoLabel, total, abiertos, progreso, resueltos, pctRes, topUsers, topCats, rows, recs } = calcularAnaliticaDashboard();
+  const empresa = appConfig.empresa?.nombre || 'Departamento de Tecnologías de la Información';
+  const correoTI = appConfig.empresa?.correo || '';
+  const logoHtml = appConfig.logo
+    ? `<img src="${appConfig.logo}" alt="Logo" style="max-height:68px;max-width:200px;object-fit:contain">`
+    : `<div style="background:#1b2a41;color:#fff;font-weight:700;padding:12px 18px;border-radius:6px;font-size:18px">TI</div>`;
+
+  const fechaEmision = new Date().toLocaleString('es-CL', { dateStyle: 'long', timeStyle: 'short' });
+  const emitidoPor = currentUser?.nombre || currentUser?.user || 'Administrador TI';
+
+  const donutEstadosHtml = renderDonutChart([
+    { label: 'Abierto', count: abiertos, color: '#dc2626' },
+    { label: 'En Progreso', count: progreso, color: '#f59e0b' },
+    { label: 'Resuelto / Cerrado', count: resueltos, color: '#16a34a' }
+  ], total, 'Tickets');
+
+  const donutPrioHtml = renderDonutChart([
+    { label: 'Crítica', count: list.filter(t => t.prioridad === 'Crítica').length, color: '#991b1b' },
+    { label: 'Alta', count: list.filter(t => t.prioridad === 'Alta').length, color: '#ea580c' },
+    { label: 'Media', count: list.filter(t => t.prioridad === 'Media').length, color: '#2563eb' },
+    { label: 'Baja', count: list.filter(t => t.prioridad === 'Baja').length, color: '#16a34a' }
+  ], total, 'Prioridad');
+
+  const maxUser = topUsers[0]?.count || 1;
+  const maxCat = topCats[0]?.[1] || 1;
+
+  const pendientesDestacados = list
+    .filter(t => t.estado === 'Abierto' || t.estado === 'En Progreso')
+    .slice(0, 15);
+
+  const htmlReporte = `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Reporte Ejecutivo Mesa de Servicio TI — ${esc(empresa)}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #1f2937;
+    background: #eef1f5;
+    padding: 20px;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .toolbar {
+    max-width: 1020px; margin: 0 auto 16px; background: #1b2a41; color: #fff;
+    padding: 12px 20px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .toolbar button {
+    background: #16a34a; color: #fff; border: none; padding: 9px 18px; border-radius: 4px;
+    font-weight: 600; cursor: pointer; font-size: 13.5px;
+  }
+  .page {
+    max-width: 1020px; margin: 0 auto; background: #fff; padding: 34px 38px;
+    border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  }
+  .rep-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 20px;
+    border-bottom: 3px solid #1b2a41; padding-bottom: 18px; margin-bottom: 22px;
+  }
+  .rep-title h1 { font-size: 22px; color: #1b2a41; margin-bottom: 4px; }
+  .rep-title p { font-size: 13px; color: #4b5563; }
+  .rep-meta {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;
+    padding: 12px 16px; margin-bottom: 22px; font-size: 12.5px;
+  }
+  .rep-meta span { display: block; color: #64748b; font-size: 11px; text-transform: uppercase; font-weight: 600; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .kpi {
+    border: 1px solid #dbe1e8; border-top: 4px solid #2f4a6d; border-radius: 6px;
+    padding: 14px; background: #fafbfc;
+  }
+  .kpi.red { border-top-color: #dc2626; }
+  .kpi.amber { border-top-color: #d97706; }
+  .kpi.green { border-top-color: #16a34a; }
+  .kpi .lbl { font-size: 12px; color: #6b7280; font-weight: 600; }
+  .kpi .val { font-size: 26px; font-weight: 700; color: #1b2a41; margin: 4px 0; }
+  .kpi .sub { font-size: 11.5px; color: #6b7280; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; }
+  .box {
+    border: 1px solid #e2e8f0; border-radius: 6px; padding: 16px; background: #fff;
+    break-inside: avoid;
+  }
+  .box h3 {
+    font-size: 14.5px; color: #1b2a41; border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 8px; margin-bottom: 14px;
+  }
+
+  /* Gráficos SVG y barras */
+  .donut-wrap { display: flex; align-items: center; justify-content: space-around; gap: 16px; }
+  .donut-svg-box { position: relative; width: 145px; height: 145px; flex-shrink: 0; }
+  .donut-svg-box svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .donut-center .big { font-size: 22px; font-weight: 700; color: #1b2a41; }
+  .donut-center .small { font-size: 11px; color: #6b7280; font-weight: 600; }
+  .donut-legend { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+  .donut-leg-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding: 5px 8px; background: #f8fafc; border-radius: 4px; }
+  .donut-leg-left { display: flex; align-items: center; gap: 7px; font-weight: 600; }
+  .donut-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .donut-leg-val { font-weight: 700; color: #1b2a41; }
+
+  .bar-row { margin-bottom: 10px; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  .bar-track { height: 11px; background: #e5e7eb; border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; background: #2563eb; border-radius: 99px; }
+  .bar-fill.amber { background: #d97706; }
+  .bar-fill.green { background: #16a34a; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  th { background: #f1f5f9; text-align: left; padding: 8px; border-bottom: 1px solid #cbd5e1; color: #1e293b; }
+  td { padding: 8px; border-bottom: 1px solid #e2e8f0; }
+
+  .rec-item {
+    border-left: 4px solid #2563eb; background: #f8fafc; padding: 10px 12px;
+    border-radius: 4px; margin-bottom: 9px; font-size: 12.5px;
+  }
+  .rec-item.alta { border-left-color: #dc2626; background: #fef2f2; }
+  .rec-item.media { border-left-color: #d97706; background: #fffbeb; }
+  .rec-item.ok { border-left-color: #16a34a; background: #f0fdf4; }
+
+  .rep-footer {
+    margin-top: 26px; padding-top: 12px; border-top: 1px solid #cbd5e1;
+    display: flex; justify-content: space-between; font-size: 11px; color: #64748b;
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar { display: none !important; }
+    .page { box-shadow: none; padding: 12px 16px; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <span>Vista previa del Reporte Ejecutivo — Listo para guardar como PDF o imprimir</span>
+    <button onclick="window.print()">Imprimir / Guardar PDF</button>
+  </div>
+
+  <div class="page">
+    <div class="rep-header">
+      <div class="rep-title">
+        <h1>Informe Ejecutivo — Gestión Mesa de Servicio TI</h1>
+        <p>${esc(empresa)}${correoTI ? ' · ' + esc(correoTI) : ''}</p>
+      </div>
+      <div>${logoHtml}</div>
+    </div>
+
+    <div class="rep-meta">
+      <div><span>Período Evaluado</span><strong>${esc(periodoLabel)}</strong></div>
+      <div><span>Fecha de Emisión</span><strong>${esc(fechaEmision)}</strong></div>
+      <div><span>Emitido por</span><strong>${esc(emitidoPor)}</strong></div>
+      <div><span>Tasa de Resolución</span><strong>${pctRes}% (${resueltos} de ${total})</strong></div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Total Requerimientos</div><div class="val">${total}</div><div class="sub">Tickets ingresados</div></div>
+      <div class="kpi red"><div class="lbl">Abiertos Pendientes</div><div class="val">${abiertos}</div><div class="sub">En espera de atención</div></div>
+      <div class="kpi amber"><div class="lbl">En Progreso</div><div class="val">${progreso}</div><div class="sub">En gestión técnica</div></div>
+      <div class="kpi green"><div class="lbl">Resueltos / Cerrados</div><div class="val">${resueltos}</div><div class="sub">Efectividad ${pctRes}%</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="box">
+        <h3>1. Distribución por Estado Operativo</h3>
+        ${donutEstadosHtml}
+      </div>
+      <div class="box">
+        <h3>2. Distribución por Nivel de Prioridad</h3>
+        ${donutPrioHtml}
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="box">
+        <h3>3. Categorías con Mayor Demanda</h3>
+        ${topCats.length ? topCats.map(([cat, cnt]) => `
+          <div class="bar-row">
+            <div class="bar-head"><span>${esc(cat)}</span><span>${cnt} (${Math.round((cnt / (total || 1)) * 100)}%)</span></div>
+            <div class="bar-track"><div class="bar-fill amber" style="width:${Math.round((cnt / maxCat) * 100)}%"></div></div>
+          </div>
+        `).join('') : '<p style="font-size:12px;color:#6b7280">Sin registros</p>'}
+      </div>
+      <div class="box">
+        <h3>4. Solicitantes con Mayor Recurrencia</h3>
+        ${topUsers.length ? topUsers.map(u => `
+          <div class="bar-row">
+            <div class="bar-head"><span>${esc(u.nombre)}</span><span>${u.count} ticket(s)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((u.count / maxUser) * 100)}%"></div></div>
+          </div>
+        `).join('') : '<p style="font-size:12px;color:#6b7280">Sin registros</p>'}
+      </div>
+    </div>
+
+    <div class="box" style="margin-bottom:20px">
+      <h3>5. Desempeño y Tiempos de Resolución por Agente TI</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Agente</th>
+            <th>Rol</th>
+            <th style="text-align:center">Asignados</th>
+            <th style="text-align:center">Activos</th>
+            <th style="text-align:center">Resueltos</th>
+            <th style="width:150px">Efectividad</th>
+            <th>Tiempo Prom.</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(r => `
+            <tr>
+              <td><strong>${esc(r.ag.nombre)}</strong></td>
+              <td>${esc(r.ag.rol)}</td>
+              <td style="text-align:center">${r.total}</td>
+              <td style="text-align:center">${r.activos}</td>
+              <td style="text-align:center"><strong>${r.cerrados}</strong></td>
+              <td>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <div class="bar-track" style="flex:1;height:9px"><div class="bar-fill green" style="width:${r.tasa}%"></div></div>
+                  <span>${r.tasa}%</span>
+                </div>
+              </td>
+              <td>${r.promHoras}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box" style="margin-bottom:20px">
+      <h3>6. Diagnóstico y Recomendaciones Estratégicas para Jefatura</h3>
+      ${recs.map(r => `
+        <div class="rec-item ${r.cls}">
+          <strong>[${esc(r.badge)}] ${esc(r.titulo)}:</strong> ${esc(r.detalle)}
+        </div>
+      `).join('')}
+    </div>
+
+    ${pendientesDestacados.length ? `
+    <div class="box">
+      <h3>7. Detalle de Tickets Activos / Pendientes de Cierre (${pendientesDestacados.length})</h3>
+      <table>
+        <thead>
+          <tr><th>Ticket</th><th>Asunto</th><th>Solicitante</th><th>Categoría</th><th>Prioridad</th><th>Estado</th><th>Agente</th></tr>
+        </thead>
+        <tbody>
+          ${pendientesDestacados.map(t => `
+            <tr>
+              <td><strong>#TKT-${t.numero}</strong></td>
+              <td>${esc(t.asunto)}</td>
+              <td>${esc(t.solicitante_nombre)}</td>
+              <td>${esc(t.categoria)}</td>
+              <td>${esc(t.prioridad)}</td>
+              <td>${esc(t.estado)}</td>
+              <td>${esc(t.agente_nombre || 'Sin asignar')}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>` : ''}
+
+    <div class="rep-footer">
+      <span>${esc(empresa)} — Reporte Confidencial de Gestión TI</span>
+      <span>Desarrollado por Roberto Bocaz</span>
+    </div>
+  </div>
+</body>
+</html>`;
+
+  const win = window.open('', '_blank');
+  if (!win) {
+    alert('Permite las ventanas emergentes en tu navegador para abrir el Reporte Ejecutivo.');
+    return;
+  }
+  win.document.open();
+  win.document.write(htmlReporte);
+  win.document.close();
 }
 
 function filtrarDesdeDashboard(tipo, valor) {
@@ -1895,7 +2258,7 @@ async function delUsuario(user) {
 }
 
 // ==========================================================
-// PORTAL PÚBLICO Y CAMBIO DE CLAVE
+// PORTAL PÚBLICO: CREAR TICKET Y SEGUIMIENTO / CHAT EN LÍNEA
 // ==========================================================
 function openPortalModal() {
   document.getElementById('portalModal').classList.add('active');
@@ -1924,7 +2287,7 @@ async function enviarTicketPortal() {
     if (!r.ok) throw new Error(d.error || 'No se pudo enviar');
     ['p-nombre', 'p-correo', 'p-asunto', 'p-desc'].forEach(id => document.getElementById(id).value = '');
     closePortalModal();
-    alert(`¡Solicitud enviada! Tu número de ticket es #TKT-${d.numero}. Te notificaremos por correo.`);
+    alert(`¡Solicitud enviada! Tu número de ticket es #TKT-${d.numero}. Guarda este número para hacer seguimiento o chatear en línea.`);
   } catch (e) {
     alert(e.message);
   } finally {
@@ -1933,6 +2296,140 @@ async function enviarTicketPortal() {
   }
 }
 
+function openSeguimientoModal() {
+  document.getElementById('seg-error').classList.remove('show');
+  document.getElementById('seguimientoModal').classList.add('active');
+}
+
+function closeSeguimientoModal() {
+  document.getElementById('seguimientoModal').classList.remove('active');
+  if (segChatTimer) {
+    clearInterval(segChatTimer);
+    segChatTimer = null;
+  }
+  segTicketActivo = null;
+}
+
+function renderVistaSeguimiento(t) {
+  segTicketActivo = t;
+  document.getElementById('seg-detalle-wrap').classList.remove('hidden');
+  document.getElementById('seg-titulo').textContent = `Ticket #TKT-${t.numero} — ${t.asunto}`;
+  document.getElementById('seg-estado-badge').innerHTML = badgeEstado(t.estado);
+  document.getElementById('seg-categoria').textContent = t.categoria || 'General';
+  document.getElementById('seg-prioridad').textContent = t.prioridad || 'Media';
+  document.getElementById('seg-agente').textContent = t.agente_nombre || 'Por asignar';
+
+  const box = document.getElementById('seg-mensajes');
+  const msgs = Array.isArray(t.mensajes) ? t.mensajes : [];
+  if (!msgs.length) {
+    box.innerHTML = '<div class="empty">Aún no hay mensajes en este ticket.</div>';
+    return;
+  }
+  box.innerHTML = msgs.map(m => {
+    const esAgente = m.rol === 'agente';
+    const f = new Date(m.fecha).toLocaleString('es-CL');
+    return `
+      <div class="msg-bubble ${esAgente ? 'agente' : ''}">
+        <div class="msg-meta">
+          <span>${esc(m.autor)}${esAgente ? ' (Soporte TI)' : ''}</span>
+          <span>${f}</span>
+        </div>
+        <div class="msg-body">${esc(m.texto)}</div>
+      </div>
+    `;
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+async function buscarTicketPublico(silencioso = false) {
+  const numero = document.getElementById('seg-numero').value.trim();
+  const correo = document.getElementById('seg-correo').value.trim();
+  const errEl = document.getElementById('seg-error');
+  const btn = document.getElementById('btnBuscarSeg');
+
+  if (!numero || !correo) {
+    if (!silencioso) {
+      errEl.textContent = 'Ingresa tu número de ticket y correo electrónico.';
+      errEl.classList.add('show');
+    }
+    return;
+  }
+
+  if (!silencioso) {
+    btn.disabled = true;
+    btn.textContent = 'Buscando...';
+    errEl.classList.remove('show');
+  }
+
+  try {
+    const r = await fetch('/api/portal/seguimiento', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ numero, correo })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      if (!silencioso) {
+        document.getElementById('seg-detalle-wrap').classList.add('hidden');
+        errEl.textContent = d.error || 'No se encontró el ticket.';
+        errEl.classList.add('show');
+      }
+      return;
+    }
+
+    renderVistaSeguimiento(d);
+
+    if (segChatTimer) clearInterval(segChatTimer);
+    segChatTimer = setInterval(() => {
+      if (!document.hidden && segTicketActivo) buscarTicketPublico(true);
+    }, 15000);
+  } catch {
+    if (!silencioso) {
+      errEl.textContent = 'Error de conexión con el servidor.';
+      errEl.classList.add('show');
+    }
+  } finally {
+    if (!silencioso) {
+      btn.disabled = false;
+      btn.textContent = 'Consultar Ticket';
+    }
+  }
+}
+
+async function enviarMensajePublico() {
+  if (!segTicketActivo) return;
+  const inp = document.getElementById('seg-nuevo-msg');
+  const texto = inp.value.trim();
+  if (!texto) return;
+
+  const correo = document.getElementById('seg-correo').value.trim();
+  const btn = document.getElementById('btnEnviarSegMsg');
+  btn.disabled = true;
+
+  try {
+    const r = await fetch('/api/portal/seguimiento/mensaje', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        numero: segTicketActivo.numero,
+        correo,
+        texto
+      })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'No se pudo enviar el mensaje');
+    inp.value = '';
+    renderVistaSeguimiento(d);
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ==========================================================
+// CAMBIO DE CLAVE
+// ==========================================================
 function openChangePassModal() { document.getElementById('passModal').classList.add('active'); }
 function closePassModal() { document.getElementById('passModal').classList.remove('active'); }
 
