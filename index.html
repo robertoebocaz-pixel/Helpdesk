@@ -56,6 +56,46 @@
   }
   .portal-link:hover { color: var(--accent-hover); }
 
+  /* ===== INDICADOR DE CONEXIÓN SEGURA EN LOGIN ====== */
+  .conn-status-wrap {
+    margin-top: 12px;
+    display: flex;
+    justify-content: center;
+  }
+  .conn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 99px;
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+  }
+  .conn-pill.ok {
+    background: #ecfdf5;
+    color: #166534;
+    border-color: #bbf7d0;
+  }
+  .conn-pill.warn {
+    background: #fffbeb;
+    color: #92400e;
+    border-color: #fde68a;
+  }
+  .conn-pill.err {
+    background: #fef2f2;
+    color: #991b1b;
+    border-color: #fecaca;
+  }
+  .conn-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
   /* ===== HEADER ====== */
   header {
     background: var(--ink); color: #fff;
@@ -336,6 +376,12 @@
     <div class="portal-divider">
       ¿Eres colaborador y necesitas ayuda de TI?<br>
       <button type="button" class="portal-link" onclick="openPortalModal()">Ingresar solicitud sin iniciar sesión</button>
+      <div class="conn-status-wrap">
+        <span class="conn-pill" id="loginConnBadge">
+          <span class="conn-dot"></span>
+          <span id="loginConnText">Verificando conexión con base de datos...</span>
+        </span>
+      </div>
     </div>
   </div>
 </div>
@@ -814,18 +860,40 @@ document.addEventListener('visibilitychange', async () => {
 });
 
 // ==========================================================
-// LOGIN Y BRANDING
+// LOGIN Y BRANDING + VERIFICACIÓN DE CONEXIÓN SEGURA / BD
 // ==========================================================
+function setLoginConnStatus(state, text) {
+  const badge = document.getElementById('loginConnBadge');
+  const label = document.getElementById('loginConnText');
+  if (!badge || !label) return;
+  badge.classList.remove('ok', 'warn', 'err');
+  if (state) badge.classList.add(state);
+  label.textContent = text;
+}
+
 async function loadBrandingPublico() {
+  const esHttps = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  setLoginConnStatus('warn', 'Verificando conexión con base de datos...');
   try {
     const r = await fetch('/api/branding');
-    if (!r.ok) return;
+    if (!r.ok) {
+      setLoginConnStatus('err', 'Error de respuesta con la base de datos');
+      return;
+    }
     const b = await r.json();
     appConfig.empresa.nombre = b.nombre || '';
     appConfig.logo = b.logo || null;
     appConfig.loginBg = b.loginBg || null;
     applyBranding();
-  } catch {}
+
+    if (esHttps) {
+      setLoginConnStatus('ok', 'Conexión segura · Base de datos operativa');
+    } else {
+      setLoginConnStatus('warn', 'Base de datos conectada (HTTP no cifrado)');
+    }
+  } catch {
+    setLoginConnStatus('err', 'Sin conexión con servidor / base de datos');
+  }
 }
 
 function applyBranding() {
@@ -896,6 +964,7 @@ function forceLogout(msg) {
   currentUser = null;
   document.getElementById('app').classList.add('hidden');
   document.getElementById('loginScreen').style.display = 'flex';
+  loadBrandingPublico();
   if (msg) alert(msg);
 }
 
@@ -1366,7 +1435,6 @@ function renderDashboard() {
     <div class="summary-card"><div class="lbl">Resueltos / Cerrados</div><div class="val" style="color:#2f6f4f">${resueltos}</div><div class="sub">Tasa de resolución: ${pctRes}%</div></div>
   `;
 
-  // Gráficos de dona SVG
   document.getElementById('chart-estados').innerHTML = renderDonutChart([
     { label: 'Abierto', count: abiertos, color: '#dc2626', filterType: 'estado', filterVal: 'Abierto' },
     { label: 'En Progreso', count: progreso, color: '#f59e0b', filterType: 'estado', filterVal: 'En Progreso' },
@@ -1380,7 +1448,6 @@ function renderDashboard() {
     { label: 'Baja', count: list.filter(t => t.prioridad === 'Baja').length, color: '#16a34a' }
   ], total, 'Prioridad');
 
-  // Top Usuarios con barras vistosas
   const porUsuario = new Map();
   list.forEach(t => {
     const k = t.solicitante_correo || t.solicitante_nombre;
@@ -1403,7 +1470,6 @@ function renderDashboard() {
       `).join('')}</div>`
     : '<div class="empty">Sin datos en este período</div>';
 
-  // Top Categorías con barras vistosas
   const porCat = new Map();
   list.forEach(t => {
     const c = t.categoria || 'Sin categoría';
@@ -1424,7 +1490,6 @@ function renderDashboard() {
       `).join('')}</div>`
     : '<div class="empty">Sin datos en este período</div>';
 
-  // Rendimiento Agentes
   const agentes = appConfig.usuarios || [];
   const rows = agentes.map(ag => {
     const asignados = list.filter(t => t.agente_user === ag.user);
@@ -1443,7 +1508,6 @@ function renderDashboard() {
     return { ag, total: asignados.length, cerrados: cerrados.length, activos, tasa, promHoras };
   }).sort((a, b) => b.cerrados - a.cerrados);
 
-  // Recomendaciones
   const recs = generarRecomendacionesTI(list, topCats, topUsers, rows);
   document.getElementById('rec-count-badge').textContent = `${recs.length} sugerencia${recs.length === 1 ? '' : 's'}`;
   document.getElementById('dash-recomendaciones').innerHTML = recs.map(r => `
