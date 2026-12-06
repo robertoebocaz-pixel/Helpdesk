@@ -51,8 +51,10 @@
   }
   .portal-link {
     color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: underline;
-    background: none; border: none; font-family: inherit; font-size: 12.5px; margin-top: 4px;
+    background: none; border: none; font-family: inherit; font-size: 13px; margin-top: 6px;
+    padding: 4px 8px;
   }
+  .portal-link:hover { color: var(--accent-hover); }
 
   /* ===== HEADER ====== */
   header {
@@ -214,14 +216,16 @@
   }
   .msg-body { font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
 
+  /* ===== MODALES (z-index: 6000 para superponerse siempre al loginScreen de 5000) ====== */
   .modal {
-    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55);
-    z-index: 1000; justify-content: center; align-items: center; padding: 16px;
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.62);
+    z-index: 6000; justify-content: center; align-items: center; padding: 16px;
   }
   .modal.active { display: flex; }
   .modal-content {
     background: white; border-radius: 6px; padding: 20px;
     max-width: 860px; width: 100%; max-height: 92vh; overflow-y: auto;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
   }
   .modal-content.sm { max-width: 460px; }
   .modal-header {
@@ -270,7 +274,7 @@
     <button class="btn btn-primary btn-block" id="btnLogin" style="margin-top:20px" onclick="doLogin()">Iniciar Sesión</button>
     <div class="portal-divider">
       ¿Eres colaborador y necesitas ayuda de TI?<br>
-      <button class="portal-link" onclick="openPortalModal()">Ingresar solicitud sin iniciar sesión</button>
+      <button type="button" class="portal-link" onclick="openPortalModal()">Ingresar solicitud sin iniciar sesión</button>
     </div>
   </div>
 </div>
@@ -433,7 +437,7 @@
     <div class="card">
       <h2>Datos de la Empresa y Branding</h2>
       <div class="form-grid">
-        <div><label>Nombre de la empresa</label><input id="cfg-empresa" placeholder="Mi Empresa S.A."></div>
+        <div><label>Nombre de la empresa</label><input id="cfg-empresa" placeholder="PCint"></div>
         <div><label>Correo Mesa de Servicio</label><input id="cfg-correo" placeholder="soporte@empresa.cl"></div>
       </div>
       <div class="config-split" style="margin-top:12px">
@@ -447,6 +451,24 @@
         </div>
         <div class="logo-preview-box" id="logoPreviewBox">
           <span style="color:#9ca3af;font-size:13px">Sin logo cargado</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Fondo de Pantalla del Login</h2>
+      <div class="alert-info">Sube una imagen corporativa (JPG o PNG, máx 2.5MB) para mostrarla de fondo al iniciar sesión.</div>
+      <div class="config-split">
+        <div>
+          <label>Seleccionar imagen de fondo</label>
+          <input type="file" id="bg-input" accept="image/*" onchange="previewLoginBg(event)">
+          <div class="btn-group-wrap" style="margin-top:10px">
+            <button class="btn btn-primary" onclick="saveLoginBg()">Guardar Fondo</button>
+            <button class="btn btn-danger" onclick="removeLoginBg()">Quitar Fondo</button>
+          </div>
+        </div>
+        <div class="logo-preview-box" id="bgPreviewBox">
+          <span style="color:#9ca3af;font-size:13px">Fondo azul oscuro por defecto</span>
         </div>
       </div>
     </div>
@@ -496,11 +518,11 @@
     </div>
 
     <div class="card">
-      <h2>Webhook Correo Entrante -> Ticket Automático</h2>
+      <h2>Webhook Correo Entrante -&gt; Ticket Automático</h2>
       <div class="alert-info">
         Configura tu proveedor de correo entrante (Brevo Inbound Parse, Cloudflare Email Worker o Mailgun) para enviar POST JSON a:<br>
         <code id="webhook-url-display" style="font-weight:700"></code><br>
-        Incluye el header <code>x-webhook-key</code> con tu <code>INBOUND_WEBHOOK_KEY</code> (o <code>ADMIN_KEY</code>).
+        Incluye el parámetro <code>?key=TU_INBOUND_WEBHOOK_KEY</code> o el header <code>x-webhook-key</code>.
       </div>
     </div>
   </div>
@@ -644,6 +666,7 @@ let appConfig = { empresa: {}, logo: null, loginBg: null, categorias: [], usuari
 let ticketsCache = [];
 let ticketActivoId = null;
 let logoTemp = null;
+let loginBgTemp = null;
 let currentTopPanel = null;
 
 function esc(t) {
@@ -1069,7 +1092,6 @@ function renderDashboard() {
     <div class="summary-card"><div class="lbl">Resueltos / Cerrados</div><div class="val" style="color:#2f6f4f">${resueltos}</div><div class="sub">Tasa de resolución: ${pctRes}%</div></div>
   `;
 
-  // 1. Usuarios que más tickets piden
   const porUsuario = new Map();
   list.forEach(t => {
     const k = t.solicitante_correo || t.solicitante_nombre;
@@ -1092,7 +1114,6 @@ function renderDashboard() {
       `).join('')}</div>`
     : '<div class="empty">Sin datos en este período</div>';
 
-  // 2. Requerimientos más repetidos (Categorías)
   const porCat = new Map();
   list.forEach(t => {
     const c = t.categoria || 'Sin categoría';
@@ -1113,7 +1134,6 @@ function renderDashboard() {
       `).join('')}</div>`
     : '<div class="empty">Sin datos en este período</div>';
 
-  // 3. Rendimiento por Agente
   const agentes = appConfig.usuarios || [];
   const rows = agentes.map(ag => {
     const asignados = list.filter(t => t.agente_user === ag.user);
@@ -1121,7 +1141,6 @@ function renderDashboard() {
     const activos = asignados.length - cerrados.length;
     const tasa = asignados.length > 0 ? Math.round((cerrados.length / asignados.length) * 100) : 0;
 
-    // Tiempo promedio de resolución en horas
     const tiempos = cerrados
       .filter(t => t.resuelto_en && t.creado_en)
       .map(t => (new Date(t.resuelto_en) - new Date(t.creado_en)) / 3600000)
@@ -1287,13 +1306,19 @@ function exportarTicketsJSON() {
 }
 
 // ==========================================================
-// CONFIGURACIÓN, CATEGORÍAS Y AGENTES
+// CONFIGURACIÓN, BRANDING, CATEGORÍAS Y AGENTES
 // ==========================================================
 function cargarConfigUI() {
   document.getElementById('cfg-empresa').value = appConfig.empresa?.nombre || '';
   document.getElementById('cfg-correo').value = appConfig.empresa?.correo || '';
   if (appConfig.logo) {
     document.getElementById('logoPreviewBox').innerHTML = `<img src="${appConfig.logo}" alt="logo">`;
+  }
+  const bgBox = document.getElementById('bgPreviewBox');
+  if (bgBox) {
+    bgBox.innerHTML = appConfig.loginBg
+      ? `<img src="${appConfig.loginBg}" alt="fondo" style="max-width:100%;max-height:110px;border-radius:4px">`
+      : '<span style="color:#9ca3af;font-size:13px">Fondo azul oscuro por defecto</span>';
   }
   renderCategoriasUI();
 
@@ -1351,6 +1376,39 @@ async function removeLogo() {
     const d = await r.json();
     appConfig = d.estado;
     document.getElementById('logoPreviewBox').innerHTML = '<span style="color:#9ca3af;font-size:13px">Sin logo cargado</span>';
+    applyBranding();
+  }
+}
+
+function previewLoginBg(ev) {
+  const file = ev.target.files[0];
+  if (!file || file.size > 2.5 * 1024 * 1024) { alert('La imagen es muy pesada (máx 2.5MB)'); return; }
+  const r = new FileReader();
+  r.onload = (e) => {
+    loginBgTemp = e.target.result;
+    document.getElementById('bgPreviewBox').innerHTML = `<img src="${loginBgTemp}" alt="fondo" style="max-width:100%;max-height:110px;border-radius:4px">`;
+  };
+  r.readAsDataURL(file);
+}
+
+async function saveLoginBg() {
+  if (!loginBgTemp) { alert('Primero selecciona una imagen'); return; }
+  const r = await apiAuth('/api/estado', { method: 'PUT', body: JSON.stringify({ loginBg: loginBgTemp }) });
+  if (r.ok) {
+    const d = await r.json();
+    appConfig = d.estado;
+    loginBgTemp = null;
+    applyBranding();
+    alert('Fondo de pantalla guardado');
+  }
+}
+
+async function removeLoginBg() {
+  const r = await apiAuth('/api/estado', { method: 'PUT', body: JSON.stringify({ loginBg: null }) });
+  if (r.ok) {
+    const d = await r.json();
+    appConfig = d.estado;
+    document.getElementById('bgPreviewBox').innerHTML = '<span style="color:#9ca3af;font-size:13px">Fondo azul oscuro por defecto</span>';
     applyBranding();
   }
 }
@@ -1469,8 +1527,12 @@ async function delUsuario(user) {
 // ==========================================================
 // PORTAL PÚBLICO Y CAMBIO DE CLAVE
 // ==========================================================
-function openPortalModal() { document.getElementById('portalModal').classList.add('active'); }
-function closePortalModal() { document.getElementById('portalModal').classList.remove('active'); }
+function openPortalModal() {
+  document.getElementById('portalModal').classList.add('active');
+}
+function closePortalModal() {
+  document.getElementById('portalModal').classList.remove('active');
+}
 
 async function enviarTicketPortal() {
   const nombre = document.getElementById('p-nombre').value.trim();
@@ -1481,13 +1543,14 @@ async function enviarTicketPortal() {
 
   const btn = document.getElementById('btnPortalEnviar');
   btn.disabled = true;
+  btn.textContent = 'Enviando...';
   try {
     const r = await fetch('/api/portal/tickets', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ nombre, correo, asunto, descripcion })
     });
-    const d = await r.json();
+    const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.error || 'No se pudo enviar');
     ['p-nombre', 'p-correo', 'p-asunto', 'p-desc'].forEach(id => document.getElementById(id).value = '');
     closePortalModal();
@@ -1496,6 +1559,7 @@ async function enviarTicketPortal() {
     alert(e.message);
   } finally {
     btn.disabled = false;
+    btn.textContent = 'Enviar Solicitud';
   }
 }
 
