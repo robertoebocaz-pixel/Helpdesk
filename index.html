@@ -239,7 +239,14 @@
     box-shadow: 0 1px 3px rgba(217, 119, 6, 0.35);
   }
 
-  /* ===== RECOMENDACIONES COMPACTAS ====== */
+  /* ===== RECOMENDACIONES IA ====== */
+  .ai-title-wrap { display: inline-flex; align-items: center; gap: 9px; }
+  .ai-icon-badge {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+    color: #fff; display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28); flex-shrink: 0;
+  }
   .rec-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
   .rec-box {
     border: 1px solid var(--line); border-left: 4px solid var(--accent);
@@ -270,7 +277,7 @@
   }
   .msg-body { font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
 
-  /* ===== MODALES (z-index: 6000 para superponerse siempre al loginScreen de 5000) ====== */
+  /* ===== MODALES ====== */
   .modal {
     display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.62);
     z-index: 6000; justify-content: center; align-items: center; padding: 16px;
@@ -300,7 +307,7 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center;
   }
   .logo-preview-box img { max-width: 200px; max-height: 95px; object-fit: contain; }
-  .app-footer { text-align: center; font-size: 12px; color: var(--muted); padding: 18px 25px 24px; border-top: 1px solid var(--line); margin: 10px 25px 0; }
+  .app-footer { text-align: center; font-size: 12px; color: var(--muted); padding: 18px 25px 24px; border-top: 1px solid var(--line); margin: 10px 25px 0; line-height: 1.6; }
 
   @media (max-width: 768px) {
     header { padding: 12px 14px; flex-direction: column; align-items: stretch; }
@@ -413,7 +420,18 @@
     <!-- RECOMENDACIONES SEGÚN TICKETS -->
     <div class="card">
       <h2>
-        <span>Recomendaciones según análisis de tickets</span>
+        <span class="ai-title-wrap">
+          <span class="ai-icon-badge" title="Asistente IA de Análisis">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+              <circle cx="12" cy="5" r="2"></circle>
+              <path d="M12 7v4"></path>
+              <line x1="8" y1="16" x2="8" y2="16"></line>
+              <line x1="16" y1="16" x2="16" y2="16"></line>
+            </svg>
+          </span>
+          <span>Recomendaciones IA según análisis de tickets</span>
+        </span>
         <span class="badge badge-blue" id="rec-count-badge">0 sugerencias</span>
       </h2>
       <div class="rec-list" id="dash-recomendaciones"></div>
@@ -631,7 +649,10 @@
     </div>
   </div>
 
-  <footer class="app-footer">Mesa de Servicio TI — Gestión de Requerimientos</footer>
+  <footer class="app-footer">
+    Mesa de Servicio TI — Gestión de Requerimientos<br>
+    <strong>Desarrollado por Roberto Bocaz</strong>
+  </footer>
 </div>
 
 <!-- MODAL DETALLE Y RESPUESTA DE TICKET -->
