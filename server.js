@@ -31,11 +31,13 @@ const PUBLIC_URL           = (process.env.PUBLIC_URL || '').trim().replace(/\/$/
 const SUPABASE_URL         = (process.env.SUPABASE_URL || '').trim();
 const SUPABASE_SERVICE_KEY = (process.env.SUPABASE_SERVICE_KEY || '').trim();
 
+if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) {
+  console.error('⚠️ Faltan SUPABASE_URL o SUPABASE_SERVICE_KEY en las variables de entorno.');
+}
+
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, {
   auth: { persistSession: false }
 });
-
-const BUCKET_ADJUNTOS = 'helpdesk-adjuntos';
 
 // ---------- Rate Limiter ----------
 const intentosIP = new Map();
@@ -161,7 +163,7 @@ async function getEstadoDB() {
   }
   if (!datos.integraciones) {
     datos.integraciones = {
-      tipo: 'ninguna', // 'ninguna' | 'sharepoint' | 'drive_webhook'
+      tipo: 'ninguna',
       spTenantId: '',
       spClientId: '',
       spClientSecret: '',
@@ -275,7 +277,6 @@ async function sincronizarTicketCloud(ticket, datos) {
     if (!cfg.spTenantId || !cfg.spClientId || !cfg.spClientSecret || !cfg.spSiteId) {
       throw new Error('Faltan credenciales de Microsoft Entra ID / SharePoint en Configuración.');
     }
-    // 1. Obtener Token OAuth2 Client Credentials
     const tokenRes = await fetch(`https://login.microsoftonline.com/${encodeURIComponent(cfg.spTenantId)}/oauth2/v2.0/token`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -291,7 +292,6 @@ async function sincronizarTicketCloud(ticket, datos) {
       throw new Error(`Error autenticando con Microsoft Entra ID: ${tokenData.error_description || tokenRes.status}`);
     }
 
-    // 2. Subir archivo JSON del ticket al sitio aislado de SharePoint
     const carpeta = (cfg.spFolder || 'Helpdesk_Tickets').replace(/^\/+|\/+$/g, '');
     const nombreArchivo = `Ticket_${String(ticket.numero).padStart(4, '0')}_${ticket.id.slice(0, 8)}.json`;
     const graphUrl = `https://graph.microsoft.com/v1.0/sites/${encodeURIComponent(cfg.spSiteId)}/drive/root:/${encodeURI(carpeta)}/${encodeURI(nombreArchivo)}:/content`;
@@ -356,13 +356,17 @@ app.get('/api/branding', async (req, res) => {
   }
 });
 
-// ---------- API Portal Público Rápido (Crear ticket web sin login si se habilita o consulta) ----------
+// ---------- API Portal Público (Crear ticket sin iniciar sesión) ----------
 app.post('/api/portal/tickets', rateLimit(15, 15 * 60 * 1000), async (req, res) => {
   try {
     const { nombre, correo, asunto, descripcion, categoria, prioridad } = req.body || {};
     if (!nombre || !correo || !asunto || !descripcion) {
       return res.status(400).json({ error: 'Completa nombre, correo, asunto y descripción.' });
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(correo).trim())) {
+      return res.status(400).json({ error: 'Ingresa un correo electrónico válido.' });
+    }
+
     const datos = await getEstadoDB();
     const id = crypto.randomBytes(16).toString('hex');
     const catFinal = categoria || detectarCategoria(asunto, descripcion, datos.categorias);
@@ -404,12 +408,12 @@ app.post('/api/portal/tickets', rateLimit(15, 15 * 60 * 1000), async (req, res) 
 
     res.json({ ok: true, numero: data.numero, id: data.id });
   } catch (e) {
+    console.error('Error portal ticket:', e.message);
     res.status(500).json({ error: e.message });
   }
 });
 
 // ---------- WEBHOOK CORREO ENTRANTE -> TICKET AUTOMÁTICO ----------
-// Compatible con Brevo Inbound Parse, Mailgun, Postmark o Cloudflare Email Worker
 app.post('/api/webhooks/email', async (req, res) => {
   try {
     const keyHeader = req.headers['x-webhook-key'] || req.query.key || '';
@@ -418,7 +422,6 @@ app.post('/api/webhooks/email', async (req, res) => {
     }
 
     const body = req.body || {};
-    // Soporta formato Brevo Inbound (`items[0]`) y formatos planos (`from`, `subject`, `text`)
     const item = Array.isArray(body.items) && body.items[0] ? body.items[0] : body;
 
     const fromObj = item.From || item.from || {};
@@ -443,12 +446,10 @@ app.post('/api/webhooks/email', async (req, res) => {
       return res.status(400).json({ error: 'Remitente no detectado en el payload' });
     }
 
-    // Evitar bucles con correos enviados por el propio sistema
     if (MAIL_FROM && remitenteCorreo === MAIL_FROM.toLowerCase()) {
       return res.json({ ok: true, ignorado: 'Correo propio del sistema' });
     }
 
-    // Verificar si es respuesta a un ticket existente [#TKT-123]
     const matchTicket = asuntoRaw.match(/\[#TKT-(\d+)\]/i);
     if (matchTicket) {
       const num = Number(matchTicket[1]);
@@ -478,7 +479,6 @@ app.post('/api/webhooks/email', async (req, res) => {
       }
     }
 
-    // Crear nuevo ticket a partir del correo
     const datos = await getEstadoDB();
     const categoria = detectarCategoria(asuntoRaw, textoRaw, datos.categorias);
     const id = crypto.randomBytes(16).toString('hex');
@@ -512,7 +512,6 @@ app.post('/api/webhooks/email', async (req, res) => {
 
     if (error) throw error;
 
-    // Auto-confirmación al usuario
     await enviarCorreo({
       to: creado.solicitante_correo,
       toName: creado.solicitante_nombre,
@@ -558,7 +557,8 @@ app.post('/api/login', rateLimit(12, 15 * 60 * 1000), async (req, res) => {
       user: { user: encontrado.user, nombre: encontrado.nombre, correo: encontrado.correo || '', rol: encontrado.rol }
     });
   } catch (e) {
-    res.status(500).json({ error: 'Error al iniciar sesión' });
+    console.error('Error en login:', e);
+    res.status(500).json({ error: e.message || 'Error al iniciar sesión' });
   }
 });
 
@@ -862,7 +862,7 @@ app.patch('/api/tickets/:id', requireAuth, async (req, res) => {
   }
 });
 
-// Sincronizar ticket individual o todos con SharePoint / Drive
+// Sincronizar ticket con SharePoint / Drive
 app.post('/api/tickets/:id/sync-cloud', requireAuth, async (req, res) => {
   try {
     const { data: ticket, error } = await supabase
