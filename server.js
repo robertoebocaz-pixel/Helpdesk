@@ -1,4 +1,3 @@
-require('dotenv').config();
 const express = require('express');
 const path = require('path');
 const crypto = require('crypto');
@@ -125,7 +124,7 @@ function sanitizeConfigForClient(cfg) {
 }
 
 // ==========================================================
-// ENVÍO DE CORREOS (BREVO API O SMTP)
+// ENVÍO DE CORREOS (BREVO API)
 // ==========================================================
 async function enviarCorreoNotificacion({ para, asunto, html }) {
   if (!para) return { enviado: false, error: 'Destinatario sin correo' };
