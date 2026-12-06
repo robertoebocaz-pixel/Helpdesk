@@ -11,9 +11,9 @@
     --accent: #2f4a6d;
     --accent-hover: #213a58;
     --line: #dde1e7;
-    --bg: #f1f4f8;
-    --muted: #64748b;
-    --text: #1e293b;
+    --bg: #f4f5f7;
+    --muted: #6b7280;
+    --text: #26303b;
   }
   html, body { max-width: 100%; overflow-x: hidden; }
   body { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--text); }
@@ -31,7 +31,7 @@
   }
   .login-box {
     background: #fff;
-    padding: 28px 24px; border-radius: 8px;
+    padding: 28px 24px; border-radius: 6px;
     width: 100%; max-width: 420px; box-shadow: 0 12px 32px rgba(0,0,0,0.25);
     margin: auto;
   }
@@ -59,101 +59,96 @@
   /* ===== HEADER ====== */
   header {
     background: var(--ink); color: #fff;
-    padding: 14px 28px; display: flex; justify-content: space-between;
+    padding: 12px 25px; display: flex; justify-content: space-between;
     align-items: center; flex-wrap: wrap; gap: 12px;
   }
   .header-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .logo-container {
-    height: 44px; width: 44px; background: rgba(255,255,255,0.1);
-    border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    height: 42px; width: 42px; background: rgba(255,255,255,0.1);
+    border-radius: 4px; display: flex; align-items: center; justify-content: center;
     overflow: hidden; flex-shrink: 0;
   }
   .logo-container img { max-height: 100%; max-width: 100%; object-fit: contain; }
-  .logo-container span { font-size: 15px; font-weight: 700; letter-spacing: 0.5px; }
-  header h1 { font-size: 18px; font-weight: 600; line-height: 1.25; }
+  .logo-container span { font-size: 14px; font-weight: 700; letter-spacing: 0.5px; }
+  header h1 { font-size: 17px; font-weight: 600; line-height: 1.25; }
   header h1 small { display: block; font-size: 12px; font-weight: normal; opacity: 0.8; margin-top: 2px; }
   .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .sync-pill {
-    font-size: 12px; padding: 5px 11px; border-radius: 99px;
-    background: rgba(255,255,255,0.14); color: #fff; font-weight: 500;
+    font-size: 12px; padding: 4px 10px; border-radius: 4px;
+    background: rgba(255,255,255,0.12); color: #fff; font-weight: 500;
   }
   .header-action {
     background: transparent; color: #fff;
     border: 1px solid rgba(255,255,255,0.3);
-    padding: 7px 14px; border-radius: 5px; cursor: pointer;
+    padding: 7px 14px; border-radius: 4px; cursor: pointer;
     font-weight: 500; font-size: 13px; font-family: inherit;
     transition: background 0.15s; display: flex; align-items: center; gap: 6px;
   }
   .header-action:hover { background: rgba(255,255,255,0.12); }
+  .header-action.active { background: #fff; color: var(--ink); border-color: #fff; }
   .user-badge { padding: 4px 0; display: flex; align-items: center; gap: 8px; font-size: 13px; }
   .btn-logout {
     background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.3);
-    padding: 7px 14px; border-radius: 5px; cursor: pointer;
+    padding: 7px 14px; border-radius: 4px; cursor: pointer;
     font-weight: 500; font-size: 13px; font-family: inherit; transition: background 0.15s;
   }
   .btn-logout:hover { background: rgba(255,255,255,0.12); }
 
   /* ===== TABS ====== */
   .tabs {
-    display: flex; gap: 6px; background: #fff;
-    padding: 0 28px; border-bottom: 1px solid var(--line);
+    display: flex; gap: 4px; background: #fff;
+    padding: 0 25px; border-bottom: 1px solid var(--line);
     overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
   }
   .tabs::-webkit-scrollbar { display: none; }
   .tab-btn {
-    padding: 14px 18px; border: none; background: transparent;
-    border-bottom: 3px solid transparent; margin-bottom: -1px;
-    cursor: pointer; font-weight: 500; color: #5b6572; font-size: 13.5px;
+    padding: 13px 16px; border: none; background: transparent;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    cursor: pointer; font-weight: 500; color: #5b6572; font-size: 13px;
     transition: color 0.15s, border-color 0.15s; font-family: inherit;
     white-space: nowrap; flex-shrink: 0;
   }
-  .tab-btn.active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 700; }
+  .tab-btn.active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
   .tab-btn:hover:not(.active) { color: var(--ink); }
 
   /* ===== CONTENT & CARDS ====== */
-  .tab-content { display: none; padding: 26px 28px; max-width: 1560px; margin: 0 auto; }
+  .tab-content { display: none; padding: 25px; }
   .tab-content.active { display: block; }
   .card {
-    background: #fff; border: 1px solid var(--line); border-radius: 10px;
-    padding: 24px; margin-bottom: 24px;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    background: #fff; border: 1px solid var(--line); border-radius: 6px;
+    padding: 20px; margin-bottom: 20px;
   }
   .card h2 {
-    font-size: 17px; font-weight: 700; margin-bottom: 18px; color: var(--ink);
-    border-bottom: 1px solid var(--line); padding-bottom: 12px;
+    font-size: 16px; font-weight: 600; margin-bottom: 15px; color: var(--ink);
+    border-bottom: 1px solid var(--line); padding-bottom: 10px;
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
   }
   .form-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 14px; margin-bottom: 16px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px; margin-bottom: 15px;
   }
   .dash-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
-    gap: 24px; margin-bottom: 24px;
-  }
-  .dash-grid-3 {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-    gap: 24px; margin-bottom: 24px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 20px; margin-bottom: 20px;
   }
   .config-split {
     display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: center;
   }
   .btn-group-wrap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  label { display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 5px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: #4b5563; margin-bottom: 4px; }
   input, select, textarea {
-    width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1;
-    border-radius: 6px; font-size: 14px; font-family: inherit; background: #fff;
+    width: 100%; padding: 9px 10px; border: 1px solid #c9cfd8;
+    border-radius: 4px; font-size: 14px; font-family: inherit; background: #fff;
   }
   input:focus, select:focus, textarea:focus {
     outline: none; border-color: var(--accent);
     box-shadow: 0 0 0 3px rgba(47,74,109,0.15);
   }
   .btn {
-    padding: 9px 16px; border: none; border-radius: 6px; cursor: pointer;
-    font-weight: 600; font-size: 13px; transition: background 0.15s, transform 0.1s; font-family: inherit;
+    padding: 9px 16px; border: none; border-radius: 4px; cursor: pointer;
+    font-weight: 500; font-size: 13px; transition: background 0.15s; font-family: inherit;
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   }
-  .btn:active { transform: translateY(1px); }
   .btn-primary { background: var(--accent); color: white; }
   .btn-primary:hover { background: var(--accent-hover); }
   .btn-success { background: #2f6f4f; color: white; }
@@ -164,97 +159,98 @@
   .btn-warning:hover { background: #6f5518; }
   .btn-secondary { background: #5b6572; color: white; }
   .btn-secondary:hover { background: #4a535e; }
-  .btn-sm { padding: 6px 11px; font-size: 12px; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
   .btn-block { width: 100%; }
   .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
   .table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  th { background: #f8fafc; padding: 12px; text-align: left; font-weight: 700; color: #334155; border-bottom: 1px solid #cbd5e1; white-space: nowrap; }
-  td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-  tr:hover { background: #f8fafc; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--bg); padding: 10px; text-align: left; font-weight: 600; color: #374151; border-bottom: 1px solid #cfd5dd; white-space: nowrap; }
+  td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tr:hover { background: #f8f9fb; }
 
-  .badge { display: inline-block; padding: 3px 9px; border-radius: 4px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
-  .badge-green { background: #dcfce7; color: #166534; }
-  .badge-yellow { background: #fef3c7; color: #92400e; }
-  .badge-red { background: #fee2e2; color: #991b1b; }
-  .badge-blue { background: #e0f2fe; color: #075985; }
-  .badge-purple { background: #e2e8f0; color: #334155; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 3px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .badge-green { background: #e3efe8; color: #24543d; }
+  .badge-yellow { background: #f6edd8; color: #6b4a0a; }
+  .badge-red { background: #f4e1e1; color: #7f2323; }
+  .badge-blue { background: #e3e9f1; color: #2f4a6d; }
+  .badge-purple { background: #e6e9ee; color: #3d4f66; }
 
-  /* ===== KPI CARDS GRANDES Y VISTOSAS ====== */
-  .dash-hero {
-    background: linear-gradient(135deg, #1b2a41 0%, #2f4a6d 100%);
-    color: #fff; border-radius: 10px; padding: 22px 26px; margin-bottom: 24px;
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
-    box-shadow: 0 6px 18px rgba(27, 42, 65, 0.16);
-  }
-  .dash-hero h2 { font-size: 21px; font-weight: 700; margin-bottom: 4px; }
-  .dash-hero p { font-size: 13.5px; opacity: 0.85; }
-  .dash-hero-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .dash-hero select {
-    background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.3);
-    font-weight: 600; min-width: 185px;
-  }
-  .dash-hero select option { color: #1b2a41; background: #fff; }
+  .summary-row { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+  .summary-card { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; flex: 1; min-width: 160px; }
+  .summary-card .lbl { font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 4px; }
+  .summary-card .val { font-size: 22px; font-weight: 600; color: var(--ink); }
+  .summary-card .sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
 
-  .summary-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 20px; margin-bottom: 24px; }
-  .summary-card {
-    background: #fff; border: 1px solid var(--line); border-radius: 10px;
-    padding: 22px 24px; border-top: 4px solid var(--accent);
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    transition: transform 0.15s, box-shadow 0.15s;
+  /* ===== GRÁFICOS MÁS VISTOSOS (DONA SVG + BARRAS CON DEGRADADO) ====== */
+  .donut-wrap {
+    display: flex; align-items: center; justify-content: space-around;
+    gap: 20px; padding: 10px 6px; flex-wrap: wrap;
   }
-  .summary-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08); }
-  .summary-card.kpi-red { border-top-color: #dc2626; }
-  .summary-card.kpi-amber { border-top-color: #d97706; }
-  .summary-card.kpi-green { border-top-color: #16a34a; }
-  .summary-card .lbl { font-size: 13px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 8px; }
-  .summary-card .val { font-size: 36px; font-weight: 800; color: var(--ink); line-height: 1.1; }
-  .summary-card .sub { font-size: 12.5px; color: var(--muted); margin-top: 8px; font-weight: 500; }
+  .donut-svg-box { position: relative; width: 170px; height: 170px; flex-shrink: 0; }
+  .donut-svg-box svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .donut-center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; pointer-events: none;
+  }
+  .donut-center .big { font-size: 26px; font-weight: 700; color: var(--ink); line-height: 1; }
+  .donut-center .small { font-size: 11.5px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+  .donut-legend { flex: 1; min-width: 190px; display: flex; flex-direction: column; gap: 10px; }
+  .donut-leg-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 7px 10px; border-radius: 5px; background: #f8f9fb; border: 1px solid #ebeff5;
+    cursor: pointer; transition: transform 0.12s, background 0.15s;
+  }
+  .donut-leg-row:hover { background: #eef3f9; transform: translateX(2px); }
+  .donut-leg-left { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .donut-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+  .donut-leg-val { font-size: 13px; font-weight: 700; color: var(--accent); }
 
-  /* ===== PANEL DE RECOMENDACIONES INTELIGENTES ====== */
-  .rec-card {
-    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-    border: 1px solid #cbd5e1; border-left: 5px solid #2f4a6d;
+  .bar-list { display: flex; flex-direction: column; gap: 14px; }
+  .bar-item {
+    cursor: pointer; padding: 8px 10px; border-radius: 6px;
+    background: #fafbfc; border: 1px solid #edf0f5;
+    transition: background 0.15s, border-color 0.15s, transform 0.12s;
   }
-  .rec-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px;
+  .bar-item:hover { background: #f1f5fa; border-color: #cbd5e1; transform: translateX(2px); }
+  .bar-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 7px; gap: 8px; }
+  .bar-title { font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 7px; }
+  .bar-rank {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; border-radius: 4px; background: #e3e9f1;
+    color: var(--ink); font-size: 11px; font-weight: 700; flex-shrink: 0;
   }
-  .rec-item {
-    background: #fff; border: 1px solid var(--line); border-radius: 8px;
-    padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
-    border-left: 4px solid #2f4a6d;
+  .bar-val {
+    font-weight: 700; color: var(--ink); white-space: nowrap;
+    background: #fff; border: 1px solid var(--line); padding: 2px 8px; border-radius: 99px; font-size: 12px;
   }
-  .rec-item.critica { border-left-color: #dc2626; background: #fffafa; }
-  .rec-item.preventiva { border-left-color: #d97706; background: #fffdf7; }
-  .rec-item.optimizacion { border-left-color: #16a34a; background: #f8fdf9; }
-  .rec-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .rec-title { font-size: 14.5px; font-weight: 700; color: var(--ink); line-height: 1.3; }
-  .rec-body { font-size: 13px; color: #475569; line-height: 1.5; }
-  .rec-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px dashed #e2e8f0; }
+  .bar-track { height: 14px; background: #e5e9f0; border-radius: 99px; overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,0.06); }
+  .bar-fill {
+    height: 100%; border-radius: 99px; transition: width 0.5s cubic-bezier(.22,.61,.36,1);
+    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 55%, #60a5fa 100%);
+    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.35);
+  }
+  .bar-fill.green {
+    background: linear-gradient(90deg, #15803d 0%, #22c55e 60%, #4ade80 100%);
+    box-shadow: 0 1px 3px rgba(22, 163, 74, 0.35);
+  }
+  .bar-fill.amber {
+    background: linear-gradient(90deg, #d97706 0%, #f59e0b 60%, #fbbf24 100%);
+    box-shadow: 0 1px 3px rgba(217, 119, 6, 0.35);
+  }
 
-  /* ===== GRÁFICOS DE BARRAS AMPLIADOS ====== */
-  .bar-list { display: flex; flex-direction: column; gap: 15px; }
-  .bar-item { cursor: pointer; padding: 7px 10px; border-radius: 6px; transition: background 0.15s; border: 1px solid transparent; }
-  .bar-item:hover { background: #f8fafc; border-color: #e2e8f0; }
-  .bar-top { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 6px; gap: 8px; }
-  .bar-title { font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .bar-val { font-weight: 700; color: var(--accent); white-space: nowrap; }
-  .bar-track { height: 13px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
-  .bar-fill { height: 100%; background: linear-gradient(90deg, #2f4a6d, #486b99); border-radius: 99px; transition: width 0.45s ease; }
-  .bar-fill.green { background: linear-gradient(90deg, #16a34a, #22c55e); }
-  .bar-fill.amber { background: linear-gradient(90deg, #d97706, #f59e0b); }
-  .bar-fill.red { background: linear-gradient(90deg, #dc2626, #ef4444); }
-
-  /* ===== BARRA APILADA DE DISTRIBUCIÓN ====== */
-  .stacked-bar {
-    height: 22px; width: 100%; border-radius: 99px; overflow: hidden;
-    display: flex; background: #e2e8f0; margin: 12px 0 16px;
+  /* ===== RECOMENDACIONES COMPACTAS ====== */
+  .rec-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+  .rec-box {
+    border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    border-radius: 5px; padding: 12px 14px; background: #fafbfc;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
   }
-  .stacked-seg { height: 100%; transition: width 0.45s ease; }
-  .legend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
-  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #334155; }
-  .legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+  .rec-box.alta { border-left-color: #9b2c2c; background: #fdf8f8; }
+  .rec-box.media { border-left-color: #b58a2a; background: #fdfbf5; }
+  .rec-box.ok { border-left-color: #2f6f4f; background: #f7fbf9; }
+  .rec-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .rec-txt { font-size: 12.5px; color: #4b5563; line-height: 1.45; }
 
   /* ===== HILO DE CONVERSACIÓN TICKET ====== */
   .thread-box {
@@ -274,14 +270,14 @@
   }
   .msg-body { font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
 
-  /* ===== MODALES ====== */
+  /* ===== MODALES (z-index: 6000 para superponerse siempre al loginScreen de 5000) ====== */
   .modal {
     display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.62);
     z-index: 6000; justify-content: center; align-items: center; padding: 16px;
   }
   .modal.active { display: flex; }
   .modal-content {
-    background: white; border-radius: 8px; padding: 22px;
+    background: white; border-radius: 6px; padding: 20px;
     max-width: 860px; width: 100%; max-height: 92vh; overflow-y: auto;
     box-shadow: 0 20px 40px rgba(0,0,0,0.3);
   }
@@ -290,16 +286,16 @@
     display: flex; justify-content: space-between; align-items: center; gap: 10px;
     margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
   }
-  .modal-header h3 { color: var(--ink); font-size: 16px; font-weight: 700; }
+  .modal-header h3 { color: var(--ink); font-size: 16px; font-weight: 600; }
   .close-btn { background: none; border: none; font-size: 26px; line-height: 1; cursor: pointer; color: var(--muted); padding: 0 4px; }
 
-  .alert-info { background: #eef1f5; color: #2f3b4a; padding: 10px 15px; border-radius: 6px; border-left: 3px solid var(--accent); font-size: 13px; margin-bottom: 15px; }
-  .alert-success { background: #e8f1ec; color: #24543d; padding: 10px 15px; border-radius: 6px; border-left: 3px solid #2f6f4f; font-size: 13px; margin-bottom: 15px; }
+  .alert-info { background: #eef1f5; color: #2f3b4a; padding: 10px 15px; border-radius: 4px; border-left: 3px solid var(--accent); font-size: 13px; margin-bottom: 15px; }
+  .alert-success { background: #e8f1ec; color: #24543d; padding: 10px 15px; border-radius: 4px; border-left: 3px solid #2f6f4f; font-size: 13px; margin-bottom: 15px; }
   .empty { text-align: center; padding: 28px; color: #8a929c; font-size: 13.5px; }
   .hidden { display: none !important; }
   .actions { display: flex; gap: 5px; flex-wrap: wrap; }
   .logo-preview-box {
-    border: 1px dashed #c9cfd8; border-radius: 6px; padding: 16px;
+    border: 1px dashed #c9cfd8; border-radius: 4px; padding: 16px;
     text-align: center; background: #f9fafb; min-height: 110px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
   }
@@ -309,10 +305,9 @@
   @media (max-width: 768px) {
     header { padding: 12px 14px; flex-direction: column; align-items: stretch; }
     .tabs { padding: 0 10px; }
-    .tab-content { padding: 14px; }
-    .card { padding: 16px; }
-    .dash-grid, .dash-grid-3, .config-split, .rec-grid { grid-template-columns: 1fr; }
-    .summary-card .val { font-size: 28px; }
+    .tab-content { padding: 12px; }
+    .card { padding: 14px; }
+    .dash-grid, .config-split { grid-template-columns: 1fr; }
     input, select, textarea { font-size: 16px; }
   }
 </style>
@@ -363,53 +358,41 @@
   </header>
 
   <div class="tabs">
-    <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard Ejecutivo</button>
+    <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
     <button class="tab-btn" data-tab="tickets" onclick="switchTab('tickets')">Tickets (<span id="badge-abiertos">0</span>)</button>
     <button class="tab-btn" data-tab="nuevo-ticket" onclick="switchTab('nuevo-ticket')">Nuevo Ticket</button>
     <button class="tab-btn" data-tab="repositorio-cloud" onclick="switchTab('repositorio-cloud')">Respaldo SharePoint / Drive</button>
   </div>
 
-  <!-- DASHBOARD EJECUTIVO AMPLIO -->
+  <!-- DASHBOARD -->
   <div id="dashboard" class="tab-content active">
-    <div class="dash-hero">
-      <div>
-        <h2>Panel de Control y Analítica de Soporte TI</h2>
-        <p id="dash-resumen-ejecutivo">Analizando métricas operativas y tendencias de requerimientos...</p>
-      </div>
-      <div class="dash-hero-controls">
-        <select id="dash-periodo" onchange="renderDashboard()">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <label style="margin:0">Período:</label>
+        <select id="dash-periodo" onchange="renderDashboard()" style="width:auto">
           <option value="todos">Todo el historial</option>
           <option value="30">Últimos 30 días</option>
           <option value="7">Últimos 7 días</option>
         </select>
-        <button class="btn btn-success" onclick="cargarTickets()">Actualizar métricas</button>
       </div>
+      <button class="btn btn-primary btn-sm" onclick="cargarTickets()">Actualizar métricas</button>
     </div>
 
     <div class="summary-row" id="dash-kpis"></div>
 
-    <!-- RECOMENDACIONES AUTOMÁTICAS BASADAS EN TICKETS -->
-    <div class="card rec-card">
-      <h2>
-        <span>Recomendaciones Inteligentes según Tickets</span>
-        <span class="badge badge-blue" id="rec-count-badge">0 sugerencias</span>
-      </h2>
-      <div class="rec-grid" id="dash-recomendaciones"></div>
-    </div>
-
-    <!-- DISTRIBUCIÓN POR ESTADO Y PRIORIDAD -->
+    <!-- GRÁFICOS DE ANILLO: ESTADOS Y PRIORIDADES -->
     <div class="dash-grid">
       <div class="card">
-        <h2>Distribución por Estado de Atención</h2>
+        <h2>Distribución por Estado</h2>
         <div id="chart-estados"></div>
       </div>
       <div class="card">
-        <h2>Distribución por Nivel de Prioridad</h2>
+        <h2>Distribución por Prioridad</h2>
         <div id="chart-prioridades"></div>
       </div>
     </div>
 
-    <!-- TOP USUARIOS Y CATEGORÍAS -->
+    <!-- GRÁFICOS DE BARRAS VISTOSOS: USUARIOS Y CATEGORÍAS -->
     <div class="dash-grid">
       <div class="card">
         <h2>Usuarios que más tickets solicitan</h2>
@@ -423,8 +406,17 @@
 
     <!-- RENDIMIENTO POR AGENTE -->
     <div class="card">
-      <h2>Rendimiento y Carga Operativa por Agente</h2>
+      <h2>Rendimiento por Agente</h2>
       <div id="tabla-rendimiento-agentes" class="table-responsive"></div>
+    </div>
+
+    <!-- RECOMENDACIONES SEGÚN TICKETS -->
+    <div class="card">
+      <h2>
+        <span>Recomendaciones según análisis de tickets</span>
+        <span class="badge badge-blue" id="rec-count-badge">0 sugerencias</span>
+      </h2>
+      <div class="rec-list" id="dash-recomendaciones"></div>
     </div>
   </div>
 
@@ -1189,124 +1181,143 @@ async function eliminarTicket(id, num) {
 }
 
 // ==========================================================
-// MOTOR DE RECOMENDACIONES INTELIGENTES SEGÚN TICKETS
+// HELPER GRÁFICO DE DONA SVG
+// ==========================================================
+function renderDonutChart(items, total, centerLabel) {
+  if (!total) return '<div class="empty">Sin datos en este período</div>';
+  const r = 64;
+  const c = 2 * Math.PI * r;
+  let offset = 0;
+
+  const circles = items.map(it => {
+    const dash = (it.count / total) * c;
+    const seg = `<circle cx="85" cy="85" r="${r}" fill="transparent" stroke="${it.color}" stroke-width="24" stroke-dasharray="${dash} ${c - dash}" stroke-dashoffset="${-offset}" />`;
+    offset += dash;
+    return seg;
+  }).join('');
+
+  return `
+    <div class="donut-wrap">
+      <div class="donut-svg-box">
+        <svg viewBox="0 0 170 170">
+          <circle cx="85" cy="85" r="${r}" fill="transparent" stroke="#e5e7eb" stroke-width="24" />
+          ${circles}
+        </svg>
+        <div class="donut-center">
+          <span class="big">${total}</span>
+          <span class="small">${esc(centerLabel)}</span>
+        </div>
+      </div>
+      <div class="donut-legend">
+        ${items.map(it => {
+          const pct = Math.round((it.count / total) * 100);
+          const clickAttr = it.filterType ? `onclick="filtrarDesdeDashboard('${it.filterType}', '${esc(it.filterVal)}')"` : '';
+          return `
+            <div class="donut-leg-row" ${clickAttr}>
+              <div class="donut-leg-left">
+                <span class="donut-dot" style="background:${it.color}"></span>
+                <span>${esc(it.label)}</span>
+              </div>
+              <span class="donut-leg-val">${it.count} (${pct}%)</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ==========================================================
+// RECOMENDACIONES SEGÚN TICKETS
 // ==========================================================
 function generarRecomendacionesTI(list, topCats, topUsers, rowsAgentes) {
   const recs = [];
   const total = list.length;
 
-  if (total === 0) {
+  if (!total) {
     recs.push({
-      tipo: 'optimizacion',
-      etiqueta: 'Operación Estable',
-      titulo: 'Bandeja limpia sin incidentes registrados',
-      detalle: 'No hay tickets en el período seleccionado. Buen momento para realizar mantenimiento preventivo de servidores, respaldos y actualización de base de conocimiento.',
-      accionTexto: 'Registrar ticket preventivo',
-      accionJs: "switchTab('nuevo-ticket')"
+      cls: 'ok',
+      badge: 'Sin alertas',
+      titulo: 'Operación sin incidentes activos',
+      detalle: 'No se registran tickets en el período seleccionado. Buen momento para mantenimiento preventivo y actualización de instructivos.',
+      btnTxt: 'Nuevo ticket',
+      btnJs: "switchTab('nuevo-ticket')"
     });
     return recs;
   }
 
-  // 1. Tickets críticos o altos sin atender / sin asignar
-  const criticosActivos = list.filter(t =>
-    (t.estado === 'Abierto' || t.estado === 'En Progreso') &&
-    (t.prioridad === 'Crítica' || t.prioridad === 'Alta')
-  );
-  if (criticosActivos.length > 0) {
+  const criticos = list.filter(t => (t.estado === 'Abierto' || t.estado === 'En Progreso') && (t.prioridad === 'Crítica' || t.prioridad === 'Alta'));
+  if (criticos.length > 0) {
     recs.push({
-      tipo: 'critica',
-      etiqueta: 'Prioridad Alta / Crítica',
-      titulo: `Atender ${criticosActivos.length} ticket(s) urgente(s) en curso`,
-      detalle: `Existen requerimientos marcados como Alta o Crítica pendientes de cierre (ej. #TKT-${criticosActivos[0].numero}: "${criticosActivos[0].asunto}"). Priorizar su resolución evita detenciones operativas.`,
-      accionTexto: 'Revisar tickets abiertos',
-      accionJs: "filtrarDesdeDashboard('estado', 'Abierto')"
+      cls: 'alta',
+      badge: 'Prioridad Alta',
+      titulo: `${criticos.length} ticket(s) urgente(s) pendiente(s)`,
+      detalle: `Hay requerimientos Alta/Crítica abiertos (ej. #TKT-${criticos[0].numero}: "${criticos[0].asunto}"). Priorizar su resolución para evitar detenciones.`,
+      btnTxt: 'Ver abiertos',
+      btnJs: "filtrarDesdeDashboard('estado', 'Abierto')"
     });
   }
 
-  // 2. Tickets abiertos con más de 24 horas de antigüedad o sin agente asignado
   const sinAsignar = list.filter(t => t.estado === 'Abierto' && !t.agente_user);
-  const rezagados24h = list.filter(t =>
-    t.estado === 'Abierto' && (Date.now() - new Date(t.creado_en).getTime()) > 24 * 3600000
-  );
-  if (sinAsignar.length > 0 || rezagados24h.length > 0) {
+  if (sinAsignar.length > 0) {
     recs.push({
-      tipo: 'critica',
-      etiqueta: 'Control de SLA',
-      titulo: `${sinAsignar.length} ticket(s) sin asignar y ${rezagados24h.length} con +24h abiertos`,
-      detalle: 'Asignar responsable inmediato en la primera hora de recepción reduce el tiempo promedio de resolución y mejora la percepción del soporte interno.',
-      accionTexto: 'Filtrar abiertos',
-      accionJs: "filtrarDesdeDashboard('estado', 'Abierto')"
+      cls: 'alta',
+      badge: 'Sin asignar',
+      titulo: `${sinAsignar.length} ticket(s) aún sin técnico responsable`,
+      detalle: 'Asignar responsable en los primeros minutos reduce el tiempo total de respuesta y mejora el cumplimiento SLA.',
+      btnTxt: 'Asignar ahora',
+      btnJs: "filtrarDesdeDashboard('estado', 'Abierto')"
     });
   }
 
-  // 3. Detección de categoría dominante (Causa raíz repetitiva >= 30%)
   if (topCats.length > 0) {
     const [catTop, cntTop] = topCats[0];
-    const pctCat = Math.round((cntTop / total) * 100);
-    if (cntTop >= 2 && pctCat >= 30) {
-      let consejoCat = 'Documentar una guía rápida paso a paso para los colaboradores y revisar si existe una falla recurrente de base.';
-      const cl = catTop.toLowerCase();
-      if (cl.includes('correo') || cl.includes('365')) {
-        consejoCat = 'Revisar cuotas de buzones, políticas de MFA/licenciamiento en Microsoft 365 y publicar instructivo de configuración de Outlook.';
-      } else if (cl.includes('red') || cl.includes('vpn')) {
-        consejoCat = 'Auditar estabilidad de enlaces, perfiles VPN y permisos de carpetas compartidas para eliminar microcortes.';
-      } else if (cl.includes('clave') || cl.includes('acceso')) {
-        consejoCat = 'Habilitar autoservicio de restablecimiento de contraseñas (SSPR) para reducir carga repetitiva en mesa de ayuda.';
-      } else if (cl.includes('erp') || cl.includes('sistema')) {
-        consejoCat = 'Revisar logs de sesiones bloqueadas en servidor/SQL y coordinar ventana de mantenimiento preventivo con usuarios clave.';
-      } else if (cl.includes('impresora')) {
-        consejoCat = 'Verificar niveles de tóner, cola de impresión en red y controladores estandarizados en los equipos.';
-      }
-
+    const pct = Math.round((cntTop / total) * 100);
+    if (cntTop >= 2 && pct >= 30) {
       recs.push({
-        tipo: 'preventiva',
-        etiqueta: `Foco Recurrente (${pctCat}%)`,
-        titulo: `Alta concentración en "${catTop}" (${cntTop} tickets)`,
-        detalle: consejoCat,
-        accionTexto: 'Ver tickets de categoría',
-        accionJs: `filtrarDesdeDashboard('categoria', '${esc(catTop)}')`
+        cls: 'media',
+        badge: `${pct}% del total`,
+        titulo: `Foco repetitivo en "${catTop}"`,
+        detalle: `Concentra ${cntTop} de ${total} solicitudes. Se sugiere publicar una guía rápida de autoservicio o revisar la causa raíz de esta área.`,
+        btnTxt: 'Ver categoría',
+        btnJs: `filtrarDesdeDashboard('categoria', '${esc(catTop)}')`
       });
     }
   }
 
-  // 4. Usuario con alta recurrencia de incidentes
   if (topUsers.length > 0 && topUsers[0].count >= 3) {
     const u = topUsers[0];
     recs.push({
-      tipo: 'preventiva',
-      etiqueta: 'Atención Preventiva',
-      titulo: `${u.nombre} acumula ${u.count} solicitudes`,
-      detalle: `Se recomienda agendar una revisión integral de su estación de trabajo, perfil de usuario y conectividad para resolver problemas de fondo de una sola vez.`,
-      accionTexto: 'Ver historial del usuario',
-      accionJs: `filtrarDesdeDashboard('texto', '${esc(u.correo)}')`
+      cls: 'media',
+      badge: 'Recurrencia',
+      titulo: `${u.nombre} acumula ${u.count} tickets`,
+      detalle: 'Conviene realizar una revisión preventiva completa de su equipo, red y permisos para resolver incidencias de fondo.',
+      btnTxt: 'Ver historial',
+      btnJs: `filtrarDesdeDashboard('texto', '${esc(u.correo)}')`
     });
   }
 
-  // 5. Balanceo de carga entre agentes
-  const activosPorAgente = rowsAgentes.filter(r => r.activos > 0);
+  const activosAg = rowsAgentes.filter(r => r.activos > 0);
   const libres = rowsAgentes.filter(r => r.activos === 0);
-  if (activosPorAgente.length > 0 && activosPorAgente[0].activos >= 4 && libres.length > 0) {
+  if (activosAg.length > 0 && activosAg[0].activos >= 4 && libres.length > 0) {
     recs.push({
-      tipo: 'optimizacion',
-      etiqueta: 'Balanceo de Equipo',
-      titulo: `Redistribuir carga desde ${activosPorAgente[0].ag.nombre}`,
-      detalle: `${activosPorAgente[0].ag.nombre} tiene ${activosPorAgente[0].activos} tickets activos mientras ${libres[0].ag.nombre} no tiene casos pendientes. Reasignar equilibrará los tiempos de respuesta.`,
-      accionTexto: 'Ver tickets asignados',
-      accionJs: `filtrarDesdeDashboard('agente', '${esc(activosPorAgente[0].ag.user)}')`
+      cls: 'ok',
+      badge: 'Balanceo',
+      titulo: `Redistribuir carga desde ${activosAg[0].ag.nombre}`,
+      detalle: `Tiene ${activosAg[0].activos} casos activos mientras ${libres[0].ag.nombre} está disponible para apoyar con nuevos ingresos.`,
+      btnTxt: 'Ver asignados',
+      btnJs: `filtrarDesdeDashboard('agente', '${esc(activosAg[0].ag.user)}')`
     });
   }
 
-  // 6. Tasa de resolución general
-  const resueltos = list.filter(t => t.estado === 'Resuelto' || t.estado === 'Cerrado').length;
-  const pctRes = Math.round((resueltos / total) * 100);
-  if (pctRes >= 80 && total >= 3) {
+  if (!recs.length) {
     recs.push({
-      tipo: 'optimizacion',
-      etiqueta: 'Buen Desempeño',
-      titulo: `Tasa de resolución saludable del ${pctRes}%`,
-      detalle: 'El equipo mantiene un ritmo sólido de cierre. Recuerda respaldar los tickets cerrados en SharePoint / Google Drive para auditoría histórica.',
-      accionTexto: 'Ir a Respaldo Cloud',
-      accionJs: "switchTab('repositorio-cloud')"
+      cls: 'ok',
+      badge: 'Estable',
+      titulo: 'Flujo de atención equilibrado',
+      detalle: 'Los tickets están bien distribuidos y dentro de parámetros normales. Recuerda respaldar los casos cerrados en SharePoint / Drive.',
+      btnTxt: 'Ir a Respaldo',
+      btnJs: "switchTab('repositorio-cloud')"
     });
   }
 
@@ -1314,7 +1325,7 @@ function generarRecomendacionesTI(list, topCats, topUsers, rowsAgentes) {
 }
 
 // ==========================================================
-// DASHBOARD EJECUTIVO INTERACTIVO
+// DASHBOARD INTERACTIVO
 // ==========================================================
 function renderDashboard() {
   const dias = document.getElementById('dash-periodo')?.value || 'todos';
@@ -1327,86 +1338,28 @@ function renderDashboard() {
   const resueltos = list.filter(t => t.estado === 'Resuelto' || t.estado === 'Cerrado').length;
   const pctRes = total > 0 ? Math.round((resueltos / total) * 100) : 0;
 
-  // Tiempo promedio global de resolución
-  const tiemposGlobal = list
-    .filter(t => (t.estado === 'Resuelto' || t.estado === 'Cerrado') && t.resuelto_en && t.creado_en)
-    .map(t => (new Date(t.resuelto_en) - new Date(t.creado_en)) / 3600000)
-    .filter(h => h >= 0);
-  const promGlobal = tiemposGlobal.length
-    ? (tiemposGlobal.reduce((a, b) => a + b, 0) / tiemposGlobal.length).toFixed(1) + ' hrs'
-    : 'Sin datos';
-
-  const heroSub = document.getElementById('dash-resumen-ejecutivo');
-  if (heroSub) {
-    heroSub.textContent = `${total} ticket(s) analizados · Efectividad de cierre: ${pctRes}% · Tiempo promedio de resolución: ${promGlobal}`;
-  }
-
   document.getElementById('dash-kpis').innerHTML = `
-    <div class="summary-card">
-      <div class="lbl">Total Tickets</div>
-      <div class="val">${total}</div>
-      <div class="sub">Ingresados en el período</div>
-    </div>
-    <div class="summary-card kpi-red">
-      <div class="lbl">Abiertos (Pendientes)</div>
-      <div class="val" style="color:#dc2626">${abiertos}</div>
-      <div class="sub">Esperando atención inicial</div>
-    </div>
-    <div class="summary-card kpi-amber">
-      <div class="lbl">En Progreso</div>
-      <div class="val" style="color:#d97706">${progreso}</div>
-      <div class="sub">En diagnóstico o ejecución</div>
-    </div>
-    <div class="summary-card kpi-green">
-      <div class="lbl">Resueltos / Cerrados</div>
-      <div class="val" style="color:#16a34a">${resueltos}</div>
-      <div class="sub">Efectividad: ${pctRes}% · Prom: ${promGlobal}</div>
-    </div>
+    <div class="summary-card"><div class="lbl">Total Tickets</div><div class="val">${total}</div><div class="sub">En período seleccionado</div></div>
+    <div class="summary-card"><div class="lbl">Abiertos (Sin atender)</div><div class="val" style="color:#9b2c2c">${abiertos}</div><div class="sub">Requieren atención</div></div>
+    <div class="summary-card"><div class="lbl">En Progreso</div><div class="val" style="color:#8a6a1f">${progreso}</div><div class="sub">En gestión técnica</div></div>
+    <div class="summary-card"><div class="lbl">Resueltos / Cerrados</div><div class="val" style="color:#2f6f4f">${resueltos}</div><div class="sub">Tasa de resolución: ${pctRes}%</div></div>
   `;
 
-  // Gráfico distribución por Estado
-  const estItems = [
-    { nombre: 'Abierto', count: abiertos, color: '#dc2626' },
-    { nombre: 'En Progreso', count: progreso, color: '#d97706' },
-    { nombre: 'Resuelto / Cerrado', count: resueltos, color: '#16a34a' }
-  ];
-  document.getElementById('chart-estados').innerHTML = total > 0
-    ? `
-      <div class="stacked-bar">
-        ${estItems.map(e => `<div class="stacked-seg" style="width:${(e.count / total) * 100}%;background:${e.color}" title="${e.nombre}: ${e.count}"></div>`).join('')}
-      </div>
-      <div class="legend-grid">
-        ${estItems.map(e => `
-          <div class="legend-item">
-            <span class="legend-dot" style="background:${e.color}"></span>
-            <span>${e.nombre}: <strong>${e.count}</strong> (${Math.round((e.count / total) * 100)}%)</span>
-          </div>
-        `).join('')}
-      </div>
-    `
-    : '<div class="empty">Sin tickets en este período</div>';
+  // Gráficos de dona SVG
+  document.getElementById('chart-estados').innerHTML = renderDonutChart([
+    { label: 'Abierto', count: abiertos, color: '#dc2626', filterType: 'estado', filterVal: 'Abierto' },
+    { label: 'En Progreso', count: progreso, color: '#f59e0b', filterType: 'estado', filterVal: 'En Progreso' },
+    { label: 'Resuelto / Cerrado', count: resueltos, color: '#16a34a', filterType: 'estado', filterVal: 'Resuelto' }
+  ], total, 'Tickets');
 
-  // Gráfico distribución por Prioridad
-  const prioMap = [
-    { nombre: 'Crítica', count: list.filter(t => t.prioridad === 'Crítica').length, cls: 'red' },
-    { nombre: 'Alta', count: list.filter(t => t.prioridad === 'Alta').length, cls: 'amber' },
-    { nombre: 'Media', count: list.filter(t => t.prioridad === 'Media').length, cls: '' },
-    { nombre: 'Baja', count: list.filter(t => t.prioridad === 'Baja').length, cls: 'green' }
-  ];
-  const maxPrio = Math.max(...prioMap.map(p => p.count), 1);
-  document.getElementById('chart-prioridades').innerHTML = total > 0
-    ? `<div class="bar-list">${prioMap.map(p => `
-        <div class="bar-item">
-          <div class="bar-top">
-            <span class="bar-title">${p.nombre}</span>
-            <span class="bar-val">${p.count} (${Math.round((p.count / total) * 100)}%)</span>
-          </div>
-          <div class="bar-track"><div class="bar-fill ${p.cls}" style="width:${Math.round((p.count / maxPrio) * 100)}%"></div></div>
-        </div>
-      `).join('')}</div>`
-    : '<div class="empty">Sin tickets en este período</div>';
+  document.getElementById('chart-prioridades').innerHTML = renderDonutChart([
+    { label: 'Crítica', count: list.filter(t => t.prioridad === 'Crítica').length, color: '#991b1b' },
+    { label: 'Alta', count: list.filter(t => t.prioridad === 'Alta').length, color: '#ea580c' },
+    { label: 'Media', count: list.filter(t => t.prioridad === 'Media').length, color: '#2563eb' },
+    { label: 'Baja', count: list.filter(t => t.prioridad === 'Baja').length, color: '#16a34a' }
+  ], total, 'Prioridad');
 
-  // Top Usuarios
+  // Top Usuarios con barras vistosas
   const porUsuario = new Map();
   list.forEach(t => {
     const k = t.solicitante_correo || t.solicitante_nombre;
@@ -1418,10 +1371,10 @@ function renderDashboard() {
   const maxUser = topUsers[0]?.count || 1;
 
   document.getElementById('chart-usuarios').innerHTML = topUsers.length
-    ? `<div class="bar-list">${topUsers.map(u => `
+    ? `<div class="bar-list">${topUsers.map((u, idx) => `
         <div class="bar-item" onclick="filtrarDesdeDashboard('texto', '${esc(u.correo)}')" title="Clic para ver sus tickets">
           <div class="bar-top">
-            <span class="bar-title">${esc(u.nombre)} <small style="color:var(--muted);font-weight:400">(${esc(u.correo)})</small></span>
+            <span class="bar-title"><span class="bar-rank">${idx + 1}</span> ${esc(u.nombre)} <small style="color:var(--muted);font-weight:400">(${esc(u.correo)})</small></span>
             <span class="bar-val">${u.count} ticket${u.count === 1 ? '' : 's'}</span>
           </div>
           <div class="bar-track"><div class="bar-fill" style="width:${Math.round((u.count / maxUser) * 100)}%"></div></div>
@@ -1429,7 +1382,7 @@ function renderDashboard() {
       `).join('')}</div>`
     : '<div class="empty">Sin datos en este período</div>';
 
-  // Top Categorías
+  // Top Categorías con barras vistosas
   const porCat = new Map();
   list.forEach(t => {
     const c = t.categoria || 'Sin categoría';
@@ -1439,10 +1392,10 @@ function renderDashboard() {
   const maxCat = topCats[0]?.[1] || 1;
 
   document.getElementById('chart-categorias').innerHTML = topCats.length
-    ? `<div class="bar-list">${topCats.map(([cat, cnt]) => `
+    ? `<div class="bar-list">${topCats.map(([cat, cnt], idx) => `
         <div class="bar-item" onclick="filtrarDesdeDashboard('categoria', '${esc(cat)}')" title="Clic para filtrar por esta categoría">
           <div class="bar-top">
-            <span class="bar-title">${esc(cat)}</span>
+            <span class="bar-title"><span class="bar-rank">${idx + 1}</span> ${esc(cat)}</span>
             <span class="bar-val">${cnt} (${Math.round((cnt / (total || 1)) * 100)}%)</span>
           </div>
           <div class="bar-track"><div class="bar-fill amber" style="width:${Math.round((cnt / maxCat) * 100)}%"></div></div>
@@ -1469,27 +1422,21 @@ function renderDashboard() {
     return { ag, total: asignados.length, cerrados: cerrados.length, activos, tasa, promHoras };
   }).sort((a, b) => b.cerrados - a.cerrados);
 
-  // Renderizar Recomendaciones Inteligentes
+  // Recomendaciones
   const recs = generarRecomendacionesTI(list, topCats, topUsers, rows);
   document.getElementById('rec-count-badge').textContent = `${recs.length} sugerencia${recs.length === 1 ? '' : 's'}`;
-  document.getElementById('dash-recomendaciones').innerHTML = recs.map(r => {
-    const badgeCls = r.tipo === 'critica' ? 'badge-red' : r.tipo === 'preventiva' ? 'badge-yellow' : 'badge-green';
-    return `
-      <div class="rec-item ${r.tipo}">
-        <div>
-          <div class="rec-header">
-            <div class="rec-title">${esc(r.titulo)}</div>
-            <span class="badge ${badgeCls}">${esc(r.etiqueta)}</span>
-          </div>
-          <p class="rec-body" style="margin-top:8px">${esc(r.detalle)}</p>
-        </div>
-        <div class="rec-footer">
-          <span style="font-size:11.5px;color:var(--muted);font-weight:600">Acción recomendada</span>
-          <button class="btn btn-primary btn-sm" onclick="${r.accionJs}">${esc(r.accionTexto)}</button>
-        </div>
+  document.getElementById('dash-recomendaciones').innerHTML = recs.map(r => `
+    <div class="rec-box ${r.cls}">
+      <div class="rec-head">
+        <span>${esc(r.titulo)}</span>
+        <span class="badge ${r.cls === 'alta' ? 'badge-red' : r.cls === 'media' ? 'badge-yellow' : 'badge-green'}">${esc(r.badge)}</span>
       </div>
-    `;
-  }).join('');
+      <div class="rec-txt">${esc(r.detalle)}</div>
+      <div style="text-align:right">
+        <button class="btn btn-primary btn-sm" onclick="${r.btnJs}">${esc(r.btnTxt)}</button>
+      </div>
+    </div>
+  `).join('');
 
   const contAg = document.getElementById('tabla-rendimiento-agentes');
   if (!rows.length) {
@@ -1506,7 +1453,7 @@ function renderDashboard() {
           <th style="text-align:center">Asignados</th>
           <th style="text-align:center">Activos</th>
           <th style="text-align:center">Resueltos</th>
-          <th style="min-width:170px">Efectividad</th>
+          <th style="min-width:160px">Efectividad</th>
           <th>Tiempo Prom. Resolución</th>
           <th>Acción</th>
         </tr>
@@ -1516,13 +1463,13 @@ function renderDashboard() {
           <tr>
             <td><strong>${esc(r.ag.nombre)}</strong><br><small style="color:var(--muted)">@${esc(r.ag.user)}</small></td>
             <td><span class="badge ${r.ag.rol === 'admin' ? 'badge-purple' : 'badge-blue'}">${esc(r.ag.rol)}</span></td>
-            <td style="text-align:center;font-weight:700">${r.total}</td>
+            <td style="text-align:center;font-weight:600">${r.total}</td>
             <td style="text-align:center">${r.activos}</td>
-            <td style="text-align:center;color:#16a34a;font-weight:700">${r.cerrados}</td>
+            <td style="text-align:center;color:#2f6f4f;font-weight:600">${r.cerrados}</td>
             <td>
               <div style="display:flex;align-items:center;gap:8px">
                 <div class="bar-track" style="flex:1"><div class="bar-fill green" style="width:${r.tasa}%"></div></div>
-                <span style="font-size:12.5px;font-weight:700;width:38px">${r.tasa}%</span>
+                <span style="font-size:12px;font-weight:600;width:36px">${r.tasa}%</span>
               </div>
             </td>
             <td>${r.promHoras}</td>
