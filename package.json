@@ -1,6 +1,6 @@
 {
   "name": "helpdesk-ti",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Mesa de Servicio TI con Dashboard, Correo Entrante y Respaldo Cloud",
   "main": "server.js",
   "private": true,
