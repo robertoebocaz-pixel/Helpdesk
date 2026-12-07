@@ -10,17 +10,18 @@ const PORT = process.env.PORT || 10000;
 // ==========================================================
 // VALIDACIÓN DE VARIABLES DE ENTORNO (COMPATIBLE CON RENDER)
 // ==========================================================
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY;
-const SESSION_SECRET = process.env.SESSION_SECRET || 'helpdesk-pcint-secret-2026';
-const INITIAL_ADMIN_PASS = process.env.INITIAL_ADMIN_PASS || 'Admin1234!';
-const BREVO_API_KEY = process.env.BREVO_API_KEY || '';
-const MAIL_FROM = process.env.MAIL_FROM || '';
-const MAIL_FROM_NAME = process.env.MAIL_FROM_NAME || 'Mesa de Servicio TI';
-const INBOUND_WEBHOOK_KEY = process.env.INBOUND_WEBHOOK_KEY || '';
+const SUPABASE_URL = (process.env.SUPABASE_URL || '').trim();
+const SUPABASE_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY || '').trim();
+const SESSION_SECRET = (process.env.SESSION_SECRET || 'helpdesk-pcint-secret-2026').trim();
+const INITIAL_ADMIN_PASS = (process.env.INITIAL_ADMIN_PASS || 'Admin1234!').trim();
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || process.env.MAIL_FROM || '').trim().toLowerCase();
+const BREVO_API_KEY = (process.env.BREVO_API_KEY || '').trim();
+const MAIL_FROM = (process.env.MAIL_FROM || '').trim();
+const MAIL_FROM_NAME = (process.env.MAIL_FROM_NAME || 'Mesa de Servicio TI').trim();
+const INBOUND_WEBHOOK_KEY = (process.env.INBOUND_WEBHOOK_KEY || '').trim();
 
 if (!SUPABASE_URL || !SUPABASE_KEY) {
-  console.error('Faltan variables de entorno SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY');
+  console.error('Faltan variables de entorno SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY / SUPABASE_SERVICE_KEY');
   process.exit(1);
 }
 
@@ -92,7 +93,7 @@ const DEFAULT_CONFIG = {
     {
       user: 'admin',
       nombre: 'Administrador TI',
-      correo: MAIL_FROM || '',
+      correo: ADMIN_EMAIL,
       rol: 'admin',
       pass: hashPassword(INITIAL_ADMIN_PASS)
     }
@@ -115,29 +116,47 @@ async function getConfig() {
     .eq('id', 1)
     .maybeSingle();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(`Error Supabase (helpdesk_config): ${error.message}`);
 
   if (!data) {
     const initial = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
     initial.usuarios[0].pass = hashPassword(INITIAL_ADMIN_PASS);
+    initial.usuarios[0].correo = ADMIN_EMAIL;
     const { error: insErr } = await supabase
       .from('helpdesk_config')
       .insert({ id: 1, data: initial, updated_at: new Date().toISOString() });
-    if (insErr) throw new Error(insErr.message);
+    if (insErr) throw new Error(`Error insertando config inicial: ${insErr.message}`);
     return initial;
   }
 
   const cfg = { ...DEFAULT_CONFIG, ...(data.data || {}) };
+  let dirty = false;
+
   if (!Array.isArray(cfg.usuarios) || !cfg.usuarios.length) {
     cfg.usuarios = [{
       user: 'admin',
       nombre: 'Administrador TI',
-      correo: MAIL_FROM || '',
+      correo: ADMIN_EMAIL,
       rol: 'admin',
       pass: hashPassword(INITIAL_ADMIN_PASS)
     }];
-    await saveConfig(cfg);
+    dirty = true;
+  } else if (process.env.INITIAL_ADMIN_PASS) {
+    // Sincroniza la contraseña y correo del admin si cambiaron en las variables de entorno de Render
+    const adminIdx = cfg.usuarios.findIndex(u => u.user.toLowerCase() === 'admin');
+    if (adminIdx !== -1) {
+      if (!verifyPassword(INITIAL_ADMIN_PASS, cfg.usuarios[adminIdx].pass)) {
+        cfg.usuarios[adminIdx].pass = hashPassword(INITIAL_ADMIN_PASS);
+        dirty = true;
+      }
+      if (ADMIN_EMAIL && cfg.usuarios[adminIdx].correo !== ADMIN_EMAIL) {
+        cfg.usuarios[adminIdx].correo = ADMIN_EMAIL;
+        dirty = true;
+      }
+    }
   }
+
+  if (dirty) await saveConfig(cfg);
   return cfg;
 }
 
@@ -232,8 +251,15 @@ app.post('/api/login', async (req, res) => {
     const { user, pass } = req.body || {};
     if (!user || !pass) return res.status(400).json({ error: 'Completa usuario y contraseña' });
 
+    const loginInput = String(user).trim().toLowerCase();
     const cfg = await getConfig();
-    const found = (cfg.usuarios || []).find(u => u.user.toLowerCase() === String(user).trim().toLowerCase());
+
+    // Permite iniciar sesión tanto con nombre de usuario ("admin") como con correo electrónico
+    const found = (cfg.usuarios || []).find(u =>
+      u.user.toLowerCase() === loginInput ||
+      (u.correo && u.correo.trim().toLowerCase() === loginInput)
+    );
+
     if (!found || !verifyPassword(pass, found.pass)) {
       return res.status(401).json({ error: 'Usuario o contraseña incorrectos' });
     }
@@ -242,7 +268,8 @@ app.post('/api/login', async (req, res) => {
     const token = signToken(userSafe);
     res.json({ token, user: userSafe });
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    console.error('Error en /api/login:', e.message);
+    res.status(500).json({ error: `Error de servidor/BD: ${e.message}` });
   }
 });
 
