@@ -1,8 +1,22 @@
 const express = require('express');
-const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
 const nodemailer = require('nodemailer');
 const { createClient } = require('@supabase/supabase-js');
+
+// Cargar cors si está instalado; si no, usar encabezados CORS nativos
+let cors;
+try {
+  cors = require('cors');
+} catch {
+  cors = () => (req, res, next) => {
+    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+    if (req.method === 'OPTIONS') return res.sendStatus(204);
+    next();
+  };
+}
 
 // 1. Inicializar Express
 const app = express();
@@ -10,14 +24,14 @@ const PORT = process.env.PORT || 3000;
 
 // 2. Middlewares
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Servir archivos estaticos desde public/ y raiz
+// Servir archivos estáticos desde public/ y raíz
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.static(__dirname));
 
-// 3. Conexion a Supabase (usa variables de entorno en Render)
+// 3. Conexión a Supabase (variables de entorno en Render)
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY;
 
@@ -41,10 +55,10 @@ app.get('/api/health', async (req, res) => {
 });
 
 // ==========================================
-// RUTAS DE AREAS Y CONFIGURACION DE CORREO
+// RUTAS DE ÁREAS Y CONFIGURACIÓN DE CORREO
 // ==========================================
 
-// Listar todas las areas (sin exponer contrasenas)
+// Listar todas las áreas (sin exponer contraseñas)
 app.get('/api/areas', async (req, res) => {
   try {
     const { data, error } = await supabase
@@ -59,12 +73,12 @@ app.get('/api/areas', async (req, res) => {
   }
 });
 
-// Crear una nueva area
+// Crear una nueva área
 app.post('/api/areas', async (req, res) => {
   try {
     const { nombre } = req.body;
     if (!nombre || !nombre.trim()) {
-      return res.status(400).json({ error: 'El nombre del area es obligatorio' });
+      return res.status(400).json({ error: 'El nombre del área es obligatorio' });
     }
 
     const { data, error } = await supabase
@@ -80,7 +94,7 @@ app.post('/api/areas', async (req, res) => {
   }
 });
 
-// Obtener configuracion de correo de un area especifica (sin devolver contrasenas)
+// Obtener configuración de correo de un área específica (sin devolver contraseñas)
 app.get('/api/areas/:id/email-config', async (req, res) => {
   try {
     const { data, error } = await supabase
@@ -96,7 +110,7 @@ app.get('/api/areas/:id/email-config', async (req, res) => {
   }
 });
 
-// Guardar/actualizar configuracion de correo de un area especifica
+// Guardar/actualizar configuración de correo de un área específica
 app.put('/api/areas/:id/email-config', async (req, res) => {
   try {
     const {
@@ -125,7 +139,7 @@ app.put('/api/areas/:id/email-config', async (req, res) => {
       imap_user: imap_user || null,
     };
 
-    // Solo sobrescribir contrasenas si el usuario escribio una nueva
+    // Solo sobrescribir contraseñas si el usuario escribió una nueva
     if (smtp_pass && smtp_pass.trim() !== '') {
       updates.smtp_pass = smtp_pass.trim();
     }
@@ -139,14 +153,14 @@ app.put('/api/areas/:id/email-config', async (req, res) => {
       .eq('id', req.params.id);
 
     if (error) throw error;
-    res.json({ ok: true, message: 'Configuracion de correo guardada correctamente.' });
+    res.json({ ok: true, message: 'Configuración de correo guardada correctamente.' });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
 // ==========================================
-// RESPONDER TICKET POR CORREO DEL AREA
+// RESPONDER TICKET POR CORREO DEL ÁREA
 // ==========================================
 app.post('/api/tickets/:ticketId/responder-correo', async (req, res) => {
   try {
@@ -177,11 +191,11 @@ app.post('/api/tickets/:ticketId/responder-correo', async (req, res) => {
       .single();
 
     if (aErr || !area || !area.email_activo) {
-      return res.status(400).json({ error: 'El area seleccionada no tiene el correo saliente activado.' });
+      return res.status(400).json({ error: 'El área seleccionada no tiene el correo saliente activado.' });
     }
 
     if (!area.smtp_host || !area.smtp_user || !area.smtp_pass) {
-      return res.status(400).json({ error: 'Faltan datos SMTP (host, usuario o contrasena de aplicacion) en esta area.' });
+      return res.status(400).json({ error: 'Faltan datos SMTP (host, usuario o contraseña de aplicación) en esta área.' });
     }
 
     const port = Number(area.smtp_port) || 587;
@@ -217,10 +231,13 @@ app.post('/api/tickets/:ticketId/responder-correo', async (req, res) => {
 // RUTA PRINCIPAL (FRONTEND)
 // ==========================================
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  const publicIndex = path.join(__dirname, 'public', 'index.html');
+  const rootIndex = path.join(__dirname, 'index.html');
+  if (fs.existsSync(publicIndex)) return res.sendFile(publicIndex);
+  return res.sendFile(rootIndex);
 });
 
 // 4. Iniciar servidor
 app.listen(PORT, () => {
-  console.log(`Servidor ejecutandose en el puerto ${PORT}`);
+  console.log(`Servidor ejecutándose en el puerto ${PORT}`);
 });
