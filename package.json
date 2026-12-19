@@ -1,0 +1,15 @@
+{
+  "name": "helpdesk-ti",
+  "version": "2.1.0",
+  "description": "Mesa de Servicio TI genérica y multiempresa con Supabase, correo entrante/saliente y filtrado de tickets por área.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.4",
+    "express": "^4.19.2",
+    "imapflow": "^1.0.164",
+    "nodemailer": "^6.9.14"
+  }
+}

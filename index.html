@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mesa de Servicio TI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+    }
+    .bg-overlay {
+      background-color: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans">
+
+  <!-- ===================== PORTAL PÚBLICO ===================== -->
+  <div id="portalView" class="flex-1 flex flex-col items-center justify-center p-4 bg-cover bg-center relative" style="background-color:#0f172a;">
+    <div id="portalBgMask" class="absolute inset-0 bg-overlay pointer-events-none"></div>
+    <div class="relative z-10 w-full max-w-2xl">
+      <div class="text-center mb-6">
+        <div id="brandLogoWrap" class="mb-3 flex justify-center"></div>
+        <h1 id="brandTitle" class="text-2xl sm:text-3xl font-bold text-white">Bienvenido a Mesa de Servicio TI</h1>
+        <p class="text-slate-300 text-sm mt-1">Ingresa una solicitud de soporte y nuestro equipo te atenderá a la brevedad</p>
+      </div>
+
+      <div class="bg-white text-slate-800 rounded-xl shadow-2xl p-6 sm:p-8">
+        <h2 class="text-xl font-bold text-slate-800 mb-1">Solicitar un Nuevo Ticket</h2>
+        <p class="text-xs text-slate-500 mb-5">Completa tus datos para registrar tu requerimiento en Soporte TI.</p>
+
+        <form id="portalTicketForm" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Tu nombre *</label>
+              <input id="ptNombre" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" placeholder="Ej: Juan Pérez" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Tu correo *</label>
+              <input id="ptCorreo" type="email" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" placeholder="correo@empresa.cl" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Área de atención *</label>
+            <select id="ptArea" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Asunto *</label>
+            <input id="ptAsunto" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" placeholder="Ej: Problemas con impresora o correo" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Detalle de la solicitud *</label>
+            <textarea id="ptDesc" rows="3" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" placeholder="Describe brevemente el problema..."></textarea>
+          </div>
+          <div id="portalMsg" class="hidden text-sm rounded-lg p-3"></div>
+          <button type="submit" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2.5 rounded-lg transition text-sm">
+            Enviar Solicitud de Soporte
+          </button>
+        </form>
+      </div>
+
+      <div class="mt-4 space-y-2.5">
+        <button onclick="openTrackModal()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-semibold py-2.5 rounded-lg text-sm transition flex items-center justify-center gap-2">
+          <span>💬</span> Consultar Estado y Chat de mi Ticket
+        </button>
+        <button onclick="openLoginModal()" class="w-full bg-slate-700 hover:bg-slate-600 text-slate-100 font-semibold py-2.5 rounded-lg text-sm transition flex items-center justify-center gap-2">
+          <span>👤</span> Ingresar como Administrador o Agente
+        </button>
+      </div>
+
+      <div class="mt-6 text-center text-xs text-slate-400">
+        Desarrollado por Roberto Bocaz
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== PANEL PRIVADO (ADMIN / AGENTE) ===================== -->
+  <div id="appView" class="hidden flex-1 flex flex-col bg-slate-100 text-slate-800">
+    <!-- Topbar -->
+    <header class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow no-print">
+      <div class="flex items-center gap-3">
+        <div id="navLogo" class="flex items-center"></div>
+        <div>
+          <div id="navBrand" class="font-bold text-sm sm:text-base leading-tight">Mesa de Servicio TI</div>
+          <div class="flex items-center gap-2 text-xs text-slate-300">
+            <span id="connStatus" class="inline-flex items-center gap-1 text-emerald-400">🔒 Conectado</span>
+            <span>•</span>
+            <span id="navUserInfo"></span>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="switchTab('dashboard')" class="tab-btn px-3 py-1.5 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700" data-tab="dashboard">Dashboard</button>
+        <button onclick="switchTab('tickets')" class="tab-btn px-3 py-1.5 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700" data-tab="tickets">Tickets</button>
+        <button id="btnConfigTab" onclick="switchTab('config')" class="tab-btn hidden px-3 py-1.5 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700" data-tab="config">Configuración</button>
+        <button onclick="window.print()" class="px-3 py-1.5 rounded text-xs font-semibold bg-blue-600 hover:bg-blue-500">Descargar Reporte Ejecutivo (PDF)</button>
+        <button onclick="logout()" class="px-3 py-1.5 rounded text-xs font-semibold bg-rose-600 hover:bg-rose-500">Salir</button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
+      <!-- DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel space-y-6">
+        <!-- Recomendaciones IA arriba -->
+        <div class="bg-gradient-to-r from-indigo-50 to-blue-50 border border-indigo-200 rounded-xl p-4 shadow-sm">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-lg">✨</span>
+            <h3 class="font-bold text-indigo-900 text-sm">Recomendaciones IA</h3>
+          </div>
+          <ul id="aiRecsList" class="text-xs text-indigo-800 space-y-1 list-disc list-inside"></ul>
+        </div>
+
+        <!-- KPIs -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+            <div class="text-xs text-slate-500 font-semibold">Total Tickets</div>
+            <div id="kpiTotal" class="text-2xl font-bold text-slate-800 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+            <div class="text-xs text-slate-500 font-semibold">Abiertos</div>
+            <div id="kpiAbiertos" class="text-2xl font-bold text-amber-600 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+            <div class="text-xs text-slate-500 font-semibold">En Proceso</div>
+            <div id="kpiProceso" class="text-2xl font-bold text-blue-600 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+            <div class="text-xs text-slate-500 font-semibold">Resueltos / Cerrados</div>
+            <div id="kpiResueltos" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- Gráficos -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+            <h4 class="text-xs font-bold text-slate-700 mb-3">Requerimientos por Categoría</h4>
+            <canvas id="chartCats" height="190"></canvas>
+          </div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+            <h4 class="text-xs font-bold text-slate-700 mb-3">Usuarios con más Tickets</h4>
+            <canvas id="chartUsers" height="190"></canvas>
+          </div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+            <h4 class="text-xs font-bold text-slate-700 mb-3">Rendimiento por Agente</h4>
+            <canvas id="chartAgents" height="190"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- TICKETS -->
+      <section id="tab-tickets" class="tab-panel hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="filterSearch" oninput="renderTicketsTable()" placeholder="Buscar por # o asunto..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white" />
+            <select id="filterEstado" onchange="renderTicketsTable()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+              <option value="">Todos los estados</option>
+              <option>Abierto</option>
+              <option>En Proceso</option>
+              <option>Resuelto</option>
+              <option>Cerrado</option>
+            </select>
+            <select id="filterArea" onchange="renderTicketsTable()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+              <option value="">Todas mis áreas</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-500">Auto-actualización: 1 min</span>
+            <button onclick="loadTickets()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700">Actualizar</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs text-slate-600 uppercase border-b">
+              <tr>
+                <th class="px-4 py-3">#</th>
+                <th class="px-4 py-3">Asunto</th>
+                <th class="px-4 py-3">Área</th>
+                <th class="px-4 py-3">Solicitante</th>
+                <th class="px-4 py-3">Estado</th>
+                <th class="px-4 py-3">Agente</th>
+                <th class="px-4 py-3 text-right no-print">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="ticketsTbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CONFIGURACIÓN (Solo Admin) -->
+      <section id="tab-config" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Empresa y Branding -->
+          <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+            <h3 class="font-bold text-slate-800 text-sm border-b pb-2">1. Empresa y Apariencia</h3>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre de la Empresa</label>
+              <input id="cfgEmpresaNombre" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Logo (opcional, máx. 1 MB)</label>
+              <input id="cfgLogoFile" type="file" accept="image/*" class="text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Fondo de Login / Portal (opcional, máx. 1 MB)</label>
+              <input id="cfgBgFile" type="file" accept="image/*" class="text-xs" />
+            </div>
+            <button onclick="saveBranding()" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">Guardar Apariencia</button>
+          </div>
+
+          <!-- Áreas y Correos -->
+          <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+            <h3 class="font-bold text-slate-800 text-sm border-b pb-2">2. Áreas y Correos (Entrada / Salida)</h3>
+            <div id="areasList" class="space-y-2 max-h-48 overflow-y-auto"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t">
+              <input id="newAreaNombre" placeholder="Nombre área (ej: Finanzas)" class="border rounded-lg px-3 py-1.5 text-xs" />
+              <input id="newAreaCorreo" type="email" placeholder="Correo (ej: finanzas@empresa.cl)" class="border rounded-lg px-3 py-1.5 text-xs" />
+            </div>
+            <button onclick="addArea()" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg text-xs font-semibold">Agregar Área</button>
+          </div>
+
+          <!-- Usuarios y Agentes (Multi-área) -->
+          <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4 lg:col-span-2">
+            <h3 class="font-bold text-slate-800 text-sm border-b pb-2">3. Usuarios y Agentes (Asignación de Áreas)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 border-b text-slate-600">
+                  <tr>
+                    <th class="px-3 py-2">Usuario</th>
+                    <th class="px-3 py-2">Nombre</th>
+                    <th class="px-3 py-2">Rol</th>
+                    <th class="px-3 py-2">Áreas asignadas</th>
+                    <th class="px-3 py-2 text-right">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTbody" class="divide-y"></tbody>
+              </table>
+            </div>
+            <div class="pt-3 border-t space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                <input id="nuUser" placeholder="Usuario" class="border rounded-lg px-3 py-1.5 text-xs" />
+                <input id="nuNombre" placeholder="Nombre completo" class="border rounded-lg px-3 py-1.5 text-xs" />
+                <input id="nuCorreo" type="email" placeholder="Correo" class="border rounded-lg px-3 py-1.5 text-xs" />
+                <input id="nuPass" type="password" placeholder="Clave (mín. 8 car.)" class="border rounded-lg px-3 py-1.5 text-xs" />
+              </div>
+              <div class="flex flex-wrap items-center gap-4">
+                <select id="nuRol" class="border rounded-lg px-3 py-1.5 text-xs bg-white">
+                  <option value="agente">Agente (solo ve sus áreas)</option>
+                  <option value="admin">Administrador (ve todo)</option>
+                </select>
+                <div class="flex flex-wrap items-center gap-3 text-xs" id="nuAreasCheckboxes"></div>
+              </div>
+              <button onclick="addUsuario()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Crear Usuario / Agente</button>
+            </div>
+          </div>
+
+          <!-- Correo Saliente y Entrante -->
+          <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
+            <h3 class="font-bold text-slate-800 text-sm border-b pb-2">4. Correo (Brevo / SMTP / IMAP)</h3>
+            <select id="mailOutProvider" class="w-full border rounded-lg px-3 py-1.5 text-xs bg-white">
+              <option value="brevo">Brevo API</option>
+              <option value="smtp">SMTP (Outlook / Gmail / Servidor)</option>
+              <option value="graph">Microsoft 365 Graph</option>
+            </select>
+            <input id="mailFrom" placeholder="Correo remitente general (MAIL_FROM)" class="w-full border rounded-lg px-3 py-1.5 text-xs" />
+            <input id="brevoApiKey" type="password" placeholder="Brevo API Key (si aplica)" class="w-full border rounded-lg px-3 py-1.5 text-xs" />
+            <select id="mailInMode" class="w-full border rounded-lg px-3 py-1.5 text-xs bg-white">
+              <option value="webhook">Entrada vía Webhook (/api/webhooks/email)</option>
+              <option value="imap">Entrada vía IMAP (revisa cada 1 min)</option>
+            </select>
+            <div class="flex gap-2">
+              <button onclick="saveMailSettings()" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-xs font-semibold">Guardar Correo</button>
+              <button onclick="checkInboxNow()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Revisar IMAP ahora</button>
+            </div>
+            <div id="mailStatusMsg" class="text-xs text-slate-600"></div>
+          </div>
+
+          <!-- Base de Datos -->
+          <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
+            <h3 class="font-bold text-slate-800 text-sm border-b pb-2">5. Base de Datos</h3>
+            <select id="dbProvider" class="w-full border rounded-lg px-3 py-1.5 text-xs bg-white">
+              <option value="supabase">Supabase</option>
+              <option value="drive">Google Drive (Apps Script)</option>
+              <option value="sharepoint">SharePoint (Graph)</option>
+            </select>
+            <input id="dbSbUrl" placeholder="Supabase URL" class="w-full border rounded-lg px-3 py-1.5 text-xs" />
+            <input id="dbSbKey" type="password" placeholder="Supabase Service Role Key" class="w-full border rounded-lg px-3 py-1.5 text-xs" />
+            <div class="flex gap-2">
+              <button onclick="testDb()" class="bg-slate-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Probar Conexión</button>
+              <button onclick="activateDb()" class="bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">Activar y Guardar</button>
+            </div>
+            <div id="dbStatusMsg" class="text-xs text-slate-600"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="text-center text-xs text-slate-500 py-3 border-t border-slate-200 bg-white no-print">
+      Desarrollado por Roberto Bocaz
+    </footer>
+  </div>
+
+  <!-- ===================== MODAL LOGIN ===================== -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white text-slate-800 rounded-xl shadow-2xl w-full max-w-md p-6 relative">
+      <button onclick="closeModal('loginModal')" class="absolute top-3 right-3 text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      <h3 class="text-lg font-bold text-slate-800 mb-2">Acceso Administrador / Agente</h3>
+      <div id="loginLogoWrap" class="flex justify-center my-2"></div>
+      <p class="text-xs text-slate-500 text-center mb-4">Inicia sesión para gestionar tickets, métricas y configuración.</p>
+      <form id="loginForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Usuario o correo</label>
+          <input id="loginUser" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Contraseña</label>
+          <input id="loginPass" type="password" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div id="loginError" class="hidden text-xs bg-rose-50 text-rose-700 border border-rose-200 rounded-lg p-2.5"></div>
+        <button type="submit" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2.5 rounded-lg text-sm">Iniciar Sesión</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL SEGUIMIENTO PÚBLICO ===================== -->
+  <div id="trackModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white text-slate-800 rounded-xl shadow-2xl w-full max-w-lg p-6 relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeModal('trackModal')" class="absolute top-3 right-3 text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      <h3 class="text-lg font-bold text-slate-800 mb-3">Consultar Estado y Chat de mi Ticket</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+        <input id="trNumero" placeholder="N° Ticket (ej: 101)" class="border rounded-lg px-3 py-2 text-sm" />
+        <input id="trCorreo" type="email" placeholder="Tu correo" class="border rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <button onclick="buscarTicketPublico()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-semibold py-2 rounded-lg text-sm mb-4">Consultar Ticket</button>
+      <div id="trackResult" class="hidden space-y-3">
+        <div class="bg-slate-50 border rounded-lg p-3 text-xs">
+          <div class="font-bold text-sm" id="trResAsunto"></div>
+          <div class="text-slate-600 mt-1">Estado: <span id="trResEstado" class="font-semibold"></span> • Área: <span id="trResArea"></span></div>
+        </div>
+        <div id="trChatBox" class="border rounded-lg p-3 space-y-2 max-h-52 overflow-y-auto bg-slate-50 text-xs"></div>
+        <div class="flex gap-2">
+          <input id="trMsgInput" placeholder="Escribe un mensaje..." class="flex-1 border rounded-lg px-3 py-2 text-xs" />
+          <button onclick="enviarMsgPublico()" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-xs font-semibold">Enviar</button>
+        </div>
+      </div>
+      <div id="trackError" class="hidden text-xs text-rose-600 mt-2"></div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL DETALLE TICKET ===================== -->
+  <div id="ticketModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white text-slate-800 rounded-xl shadow-2xl w-full max-w-2xl p-6 relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeModal('ticketModal')" class="absolute top-3 right-3 text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h3 id="tmTitle" class="text-lg font-bold text-slate-800">Ticket</h3>
+        <button id="tmDeleteBtn" onclick="deleteCurrentTicket()" class="hidden text-xs bg-rose-100 text-rose-700 px-3 py-1 rounded hover:bg-rose-200 font-semibold">Eliminar</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs mb-4 bg-slate-50 p-3 rounded-lg border">
+        <div>
+          <label class="block text-slate-500 mb-0.5">Estado</label>
+          <select id="tmEstado" onchange="updateTicketMeta()" class="w-full border rounded px-2 py-1 bg-white">
+            <option>Abierto</option><option>En Proceso</option><option>Resuelto</option><option>Cerrado</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-500 mb-0.5">Área</label>
+          <select id="tmArea" onchange="updateTicketMeta()" class="w-full border rounded px-2 py-1 bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-slate-500 mb-0.5">Agente asignado</label>
+          <select id="tmAgente" onchange="updateTicketMeta()" class="w-full border rounded px-2 py-1 bg-white"></select>
+        </div>
+      </div>
+      <div id="tmChat" class="border rounded-lg p-3 space-y-2 max-h-60 overflow-y-auto bg-slate-50 text-xs mb-4"></div>
+      <textarea id="tmReply" rows="3" placeholder="Escribe tu respuesta al ticket..." class="w-full border rounded-lg p-3 text-xs mb-2"></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-4 text-xs">
+          <label class="flex items-center gap-1"><input id="tmSendEmail" type="checkbox" checked /> Enviar por correo</label>
+          <label class="flex items-center gap-1"><input id="tmInternalNote" type="checkbox" /> Nota interna</label>
+        </div>
+        <button onclick="sendTicketReply()" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg text-xs font-semibold">Enviar Respuesta</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let TOKEN = localStorage.getItem('hd_token') || '';
+  let CURRENT_USER = null;
+  let ESTADO = { areas: [], usuarios: [], categorias: [] };
+  let TICKETS = [];
+  let ACTIVE_TICKET_ID = null;
+  let charts = {};
+
+  function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+  function openLoginModal() { openModal('loginModal'); }
+  function openTrackModal() { openModal('trackModal'); }
+
+  async function api(url, opts = {}) {
+    const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+    if (TOKEN) headers.Authorization = `Bearer ${TOKEN}`;
+    const r = await fetch(url, { ...opts, headers });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || `Error ${r.status}`);
+    return data;
+  }
+
+  async function loadBranding() {
+    try {
+      const b = await api('/api/branding');
+      document.title = b.nombre || 'Mesa de Servicio TI';
+      document.getElementById('brandTitle').textContent = `Bienvenido a ${b.nombre || 'Mesa de Servicio TI'}`;
+      document.getElementById('navBrand').textContent = b.nombre || 'Mesa de Servicio TI';
+      if (b.logo) {
+        const img = `<img src="${b.logo}" class="h-12 object-contain rounded" alt="Logo" />`;
+        document.getElementById('brandLogoWrap').innerHTML = img;
+        document.getElementById('loginLogoWrap').innerHTML = `<img src="${b.logo}" class="h-10 object-contain" alt="Logo" />`;
+        document.getElementById('navLogo').innerHTML = `<img src="${b.logo}" class="h-8 object-contain rounded bg-white p-0.5" alt="Logo" />`;
+      }
+      if (b.loginBg) {
+        document.getElementById('portalView').style.backgroundImage = `url('${b.loginBg}')`;
+      }
+      const sel = document.getElementById('ptArea');
+      sel.innerHTML = (b.areas || []).map(a => `<option value="${a.nombre}">${a.nombre}</option>`).join('') || '<option>Soporte TI</option>';
+    } catch (e) { console.error(e); }
+  }
+
+  document.getElementById('portalTicketForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msgEl = document.getElementById('portalMsg');
+    try {
+      const res = await api('/api/portal/tickets', {
+        method: 'POST',
+        body: JSON.stringify({
+          nombre: document.getElementById('ptNombre').value.trim(),
+          correo: document.getElementById('ptCorreo').value.trim(),
+          area: document.getElementById('ptArea').value,
+          asunto: document.getElementById('ptAsunto').value.trim(),
+          descripcion: document.getElementById('ptDesc').value.trim()
+        })
+      });
+      msgEl.className = 'text-sm rounded-lg p-3 bg-emerald-50 text-emerald-800 border border-emerald-200';
+      msgEl.textContent = `Solicitud registrada con éxito. Tu número de ticket es #TKT-${res.numero}.`;
+      msgEl.classList.remove('hidden');
+      e.target.reset();
+    } catch (err) {
+      msgEl.className = 'text-sm rounded-lg p-3 bg-rose-50 text-rose-800 border border-rose-200';
+      msgEl.textContent = err.message;
+      msgEl.classList.remove('hidden');
+    }
+  });
+
+  async function buscarTicketPublico() {
+    const err = document.getElementById('trackError');
+    const box = document.getElementById('trackResult');
+    err.classList.add('hidden');
+    try {
+      const t = await api('/api/portal/seguimiento', {
+        method: 'POST',
+        body: JSON.stringify({
+          numero: document.getElementById('trNumero').value,
+          correo: document.getElementById('trCorreo').value
+        })
+      });
+      document.getElementById('trResAsunto').textContent = `#TKT-${t.numero} — ${t.asunto}`;
+      document.getElementById('trResEstado').textContent = t.estado;
+      document.getElementById('trResArea').textContent = t.area;
+      document.getElementById('trChatBox').innerHTML = (t.mensajes || []).map(m =>
+        `<div class="p-2 rounded ${m.rol==='agente'?'bg-blue-50 border border-blue-100':'bg-white border'}">
+          <div class="font-semibold text-[11px]">${m.autor}</div>
+          <div>${m.texto}</div>
+        </div>`
+      ).join('') || '<div class="text-slate-400">Sin mensajes.</div>';
+      box.classList.remove('hidden');
+    } catch (e) {
+      box.classList.add('hidden');
+      err.textContent = e.message;
+      err.classList.remove('hidden');
+    }
+  }
+
+  async function enviarMsgPublico() {
+    const txt = document.getElementById('trMsgInput').value.trim();
+    if (!txt) return;
+    try {
+      await api('/api/portal/seguimiento/mensaje', {
+        method: 'POST',
+        body: JSON.stringify({
+          numero: document.getElementById('trNumero').value,
+          correo: document.getElementById('trCorreo').value,
+          texto: txt
+        })
+      });
+      document.getElementById('trMsgInput').value = '';
+      buscarTicketPublico();
+    } catch (e) { alert(e.message); }
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('loginError');
+    errEl.classList.add('hidden');
+    try {
+      const res = await api('/api/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          user: document.getElementById('loginUser').value.trim(),
+          pass: document.getElementById('loginPass').value
+        })
+      });
+      TOKEN = res.token;
+      CURRENT_USER = res.user;
+      localStorage.setItem('hd_token', TOKEN);
+      closeModal('loginModal');
+      await enterApp();
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.classList.remove('hidden');
+    }
+  });
+
+  async function enterApp() {
+    document.getElementById('portalView').classList.add('hidden');
+    document.getElementById('appView').classList.remove('hidden');
+    document.getElementById('navUserInfo').textContent = `${CURRENT_USER.nombre} (${CURRENT_USER.rol})`;
+    if (CURRENT_USER.rol === 'admin') {
+      document.getElementById('btnConfigTab').classList.remove('hidden');
+      document.getElementById('tmDeleteBtn').classList.remove('hidden');
+    } else {
+      document.getElementById('btnConfigTab').classList.add('hidden');
+      document.getElementById('tmDeleteBtn').classList.add('hidden');
+    }
+    await loadEstado();
+    await loadTickets();
+    switchTab('dashboard');
+  }
+
+  function logout() {
+    TOKEN = '';
+    CURRENT_USER = null;
+    localStorage.removeItem('hd_token');
+    document.getElementById('appView').classList.add('hidden');
+    document.getElementById('portalView').classList.remove('hidden');
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+    document.getElementById(`tab-${tab}`).classList.remove('hidden');
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.toggle('bg-blue-600', b.dataset.tab === tab);
+      b.classList.toggle('bg-slate-800', b.dataset.tab !== tab);
+    });
+    if (tab === 'config' && CURRENT_USER?.rol === 'admin') loadAdminSettings();
+  }
+
+  async function loadEstado() {
+    ESTADO = await api('/api/estado');
+    document.getElementById('cfgEmpresaNombre').value = ESTADO.empresa?.nombre || '';
+    const fArea = document.getElementById('filterArea');
+    fArea.innerHTML = `<option value="">Todas mis áreas</option>` + (ESTADO.areas || []).map(a => `<option value="${a.nombre}">${a.nombre}</option>`).join('');
+    renderAreasConfig();
+    renderUsersConfig();
+  }
+
+  async function loadTickets() {
+    try {
+      TICKETS = await api('/api/tickets');
+      document.getElementById('connStatus').innerHTML = '🔒 Conectado';
+      document.getElementById('connStatus').className = 'inline-flex items-center gap-1 text-emerald-400';
+      renderDashboard();
+      renderTicketsTable();
+    } catch (e) {
+      document.getElementById('connStatus').innerHTML = '⚠️ Sin conexión';
+      document.getElementById('connStatus').className = 'inline-flex items-center gap-1 text-amber-400';
+    }
+  }
+
+  function renderDashboard() {
+    const total = TICKETS.length;
+    const abiertos = TICKETS.filter(t => t.estado === 'Abierto').length;
+    const proceso = TICKETS.filter(t => t.estado === 'En Proceso').length;
+    const resueltos = TICKETS.filter(t => t.estado === 'Resuelto' || t.estado === 'Cerrado').length;
+
+    document.getElementById('kpiTotal').textContent = total;
+    document.getElementById('kpiAbiertos').textContent = abiertos;
+    document.getElementById('kpiProceso').textContent = proceso;
+    document.getElementById('kpiResueltos').textContent = resueltos;
+
+    const recs = [];
+    if (abiertos > 0) recs.push(`Hay ${abiertos} ticket(s) abierto(s) pendientes de atención o asignación.`);
+    const sinAgente = TICKETS.filter(t => !t.agente_user && t.estado !== 'Cerrado').length;
+    if (sinAgente > 0) recs.push(`Existen ${sinAgente} ticket(s) activos sin agente asignado.`);
+    if (total === 0) recs.push('Todo al día. Aún no hay tickets registrados en tus áreas.');
+    document.getElementById('aiRecsList').innerHTML = recs.map(r => `<li>${r}</li>`).join('');
+
+    const byCat = {}, byUser = {}, byAgent = {};
+    TICKETS.forEach(t => {
+      byCat[t.categoria || 'General'] = (byCat[t.categoria || 'General'] || 0) + 1;
+      byUser[t.solicitante_nombre || 'Usuario'] = (byUser[t.solicitante_nombre || 'Usuario'] || 0) + 1;
+      if (t.agente_nombre) byAgent[t.agente_nombre] = (byAgent[t.agente_nombre] || 0) + 1;
+    });
+
+    drawChart('chartCats', 'bar', Object.keys(byCat), Object.values(byCat), '#3b82f6');
+    drawChart('chartUsers', 'bar', Object.keys(byUser).slice(0, 6), Object.values(byUser).slice(0, 6), '#f59e0b');
+    drawChart('chartAgents', 'bar', Object.keys(byAgent), Object.values(byAgent), '#10b981');
+  }
+
+  function drawChart(canvasId, type, labels, data, color) {
+    if (charts[canvasId]) charts[canvasId].destroy();
+    const ctx = document.getElementById(canvasId).getContext('2d');
+    charts[canvasId] = new Chart(ctx, {
+      type,
+      data: { labels, datasets: [{ data, backgroundColor: color, borderRadius: 4 }] },
+      options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+  }
+
+  function renderTicketsTable() {
+    const q = document.getElementById('filterSearch').value.toLowerCase();
+    const est = document.getElementById('filterEstado').value;
+    const area = document.getElementById('filterArea').value;
+
+    const list = TICKETS.filter(t => {
+      if (est && t.estado !== est) return false;
+      if (area && t.area !== area) return false;
+      if (q && !(`${t.numero} ${t.asunto} ${t.solicitante_nombre}`.toLowerCase().includes(q))) return false;
+      return true;
+    });
+
+    document.getElementById('ticketsTbody').innerHTML = list.map(t => `
+      <tr class="hover:bg-slate-50">
+        <td class="px-4 py-3 font-mono text-xs font-bold">#TKT-${t.numero}</td>
+        <td class="px-4 py-3 font-medium">${t.asunto}</td>
+        <td class="px-4 py-3 text-xs">${t.area}</td>
+        <td class="px-4 py-3 text-xs">${t.solicitante_nombre}<div class="text-slate-400">${t.solicitante_correo}</div></td>
+        <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${t.estado==='Abierto'?'bg-amber-100 text-amber-800':t.estado==='En Proceso'?'bg-blue-100 text-blue-800':'bg-emerald-100 text-emerald-800'}">${t.estado}</span></td>
+        <td class="px-4 py-3 text-xs">${t.agente_nombre || '<span class="text-slate-400">Sin asignar</span>'}</td>
+        <td class="px-4 py-3 text-right no-print">
+          <button onclick="openTicket('${t.id}')" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1 rounded text-xs font-semibold">Ver</button>
+        </td>
+      </tr>
+    `).join('') || '<tr><td colspan="7" class="text-center py-6 text-slate-400 text-xs">No hay tickets para mostrar.</td></tr>';
+  }
+
+  function openTicket(id) {
+    const t = TICKETS.find(x => String(x.id) === String(id));
+    if (!t) return;
+    ACTIVE_TICKET_ID = t.id;
+    document.getElementById('tmTitle').textContent = `#TKT-${t.numero} — ${t.asunto}`;
+    document.getElementById('tmEstado').value = t.estado;
+    document.getElementById('tmArea').innerHTML = (ESTADO.areas || []).map(a => `<option value="${a.nombre}" ${a.nombre===t.area?'selected':''}>${a.nombre}</option>`).join('');
+    document.getElementById('tmAgente').innerHTML = `<option value="">Sin asignar</option>` + (ESTADO.usuarios || []).map(u => `<option value="${u.user}" ${u.user===t.agente_user?'selected':''}>${u.nombre}</option>`).join('');
+    document.getElementById('tmChat').innerHTML = (t.mensajes || []).map(m => `
+      <div class="p-2 rounded ${m.rol==='nota_interna'?'bg-amber-50 border border-amber-200':m.rol==='agente'?'bg-blue-50 border border-blue-100':'bg-white border'}">
+        <div class="font-semibold text-[11px]">${m.autor} ${m.rol==='nota_interna'?'(Nota interna)':''}</div>
+        <div>${m.texto}</div>
+      </div>
+    `).join('');
+    openModal('ticketModal');
+  }
+
+  async function updateTicketMeta() {
+    if (!ACTIVE_TICKET_ID) return;
+    await api(`/api/tickets/${ACTIVE_TICKET_ID}`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        estado: document.getElementById('tmEstado').value,
+        area: document.getElementById('tmArea').value,
+        agente_user: document.getElementById('tmAgente').value || null
+      })
+    });
+    await loadTickets();
+  }
+
+  async function sendTicketReply() {
+    const texto = document.getElementById('tmReply').value.trim();
+    if (!texto || !ACTIVE_TICKET_ID) return;
+    await api(`/api/tickets/${ACTIVE_TICKET_ID}/responder`, {
+      method: 'POST',
+      body: JSON.stringify({
+        texto,
+        nuevo_estado: document.getElementById('tmEstado').value,
+        enviar_email: document.getElementById('tmSendEmail').checked,
+        nota_interna: document.getElementById('tmInternalNote').checked
+      })
+    });
+    document.getElementById('tmReply').value = '';
+    await loadTickets();
+    openTicket(ACTIVE_TICKET_ID);
+  }
+
+  async function deleteCurrentTicket() {
+    if (!ACTIVE_TICKET_ID || !confirm('¿Eliminar este ticket?')) return;
+    await api(`/api/tickets/${ACTIVE_TICKET_ID}`, { method: 'DELETE' });
+    closeModal('ticketModal');
+    await loadTickets();
+  }
+
+  function fileToBase64(file) {
+    return new Promise((res, rej) => {
+      if (!file) return res(null);
+      if (file.size > 1024 * 1024) return rej(new Error('El archivo debe pesar menos de 1 MB.'));
+      const r = new FileReader();
+      r.onload = () => res(r.result);
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function saveBranding() {
+    try {
+      const logo = await fileToBase64(document.getElementById('cfgLogoFile').files[0]);
+      const loginBg = await fileToBase64(document.getElementById('cfgBgFile').files[0]);
+      const body = { empresa: { ...(ESTADO.empresa || {}), nombre: document.getElementById('cfgEmpresaNombre').value.trim() } };
+      if (logo) body.logo = logo;
+      if (loginBg) body.loginBg = loginBg;
+      await api('/api/estado', { method: 'PUT', body: JSON.stringify(body) });
+      alert('Apariencia guardada correctamente.');
+      await loadEstado();
+      await loadBranding();
+    } catch (e) { alert(e.message); }
+  }
+
+  function renderAreasConfig() {
+    document.getElementById('areasList').innerHTML = (ESTADO.areas || []).map((a, idx) => `
+      <div class="flex items-center justify-between gap-2 bg-slate-50 border rounded-lg px-3 py-2 text-xs">
+        <div>
+          <div class="font-bold">${a.nombre}</div>
+          <div class="text-slate-500">${a.correo || 'Sin correo asignado'}</div>
+        </div>
+        <button onclick="removeArea(${idx})" class="text-rose-600 hover:underline font-semibold">Quitar</button>
+      </div>
+    `).join('');
+
+    document.getElementById('nuAreasCheckboxes').innerHTML = (ESTADO.areas || []).map(a => `
+      <label class="inline-flex items-center gap-1 cursor-pointer">
+        <input type="checkbox" class="nu-area-chk" value="${a.nombre}" />
+        <span>${a.nombre}</span>
+      </label>
+    `).join('');
+  }
+
+  async function addArea() {
+    const nombre = document.getElementById('newAreaNombre').value.trim();
+    const correo = document.getElementById('newAreaCorreo').value.trim();
+    if (!nombre) return;
+    const areas = [...(ESTADO.areas || []), { id: nombre.toLowerCase().replace(/\s+/g, '-'), nombre, correo }];
+    await api('/api/estado', { method: 'PUT', body: JSON.stringify({ areas }) });
+    document.getElementById('newAreaNombre').value = '';
+    document.getElementById('newAreaCorreo').value = '';
+    await loadEstado();
+    await loadBranding();
+  }
+
+  async function removeArea(idx) {
+    const areas = (ESTADO.areas || []).filter((_, i) => i !== idx);
+    await api('/api/estado', { method: 'PUT', body: JSON.stringify({ areas }) });
+    await loadEstado();
+    await loadBranding();
+  }
+
+  function renderUsersConfig() {
+    document.getElementById('usersTbody').innerHTML = (ESTADO.usuarios || []).map(u => `
+      <tr>
+        <td class="px-3 py-2 font-mono">${u.user}</td>
+        <td class="px-3 py-2">${u.nombre}</td>
+        <td class="px-3 py-2">${u.rol}</td>
+        <td class="px-3 py-2">${u.area || (u.rol==='admin'?'Todas':'Sin área')}</td>
+        <td class="px-3 py-2 text-right">${u.user==='admin'?'':`<button onclick="deleteUsuario('${u.user}')" class="text-rose-600 hover:underline">Eliminar</button>`}</td>
+      </tr>
+    `).join('');
+  }
+
+  async function addUsuario() {
+    const selectedAreas = Array.from(document.querySelectorAll('.nu-area-chk:checked')).map(el => el.value);
+    try {
+      await api('/api/usuarios', {
+        method: 'POST',
+        body: JSON.stringify({
+          user: document.getElementById('nuUser').value.trim(),
+          nombre: document.getElementById('nuNombre').value.trim(),
+          correo: document.getElementById('nuCorreo').value.trim(),
+          pass: document.getElementById('nuPass').value,
+          rol: document.getElementById('nuRol').value,
+          area: selectedAreas
+        })
+      });
+      ['nuUser','nuNombre','nuCorreo','nuPass'].forEach(id => document.getElementById(id).value = '');
+      document.querySelectorAll('.nu-area-chk').forEach(el => el.checked = false);
+      await loadEstado();
+    } catch (e) { alert(e.message); }
+  }
+
+  async function deleteUsuario(u) {
+    if (!confirm(`¿Eliminar usuario ${u}?`)) return;
+    await api(`/api/usuarios/${u}`, { method: 'DELETE' });
+    await loadEstado();
+  }
+
+  async function loadAdminSettings() {
+    try {
+      const m = await api('/api/mail-settings');
+      document.getElementById('mailOutProvider').value = m.mailOutProvider || 'brevo';
+      document.getElementById('mailFrom').value = m.mailFrom || '';
+      document.getElementById('mailInMode').value = m.mailInMode || 'webhook';
+      const d = await api('/api/db-settings');
+      document.getElementById('dbProvider').value = d.provider || 'supabase';
+      document.getElementById('dbSbUrl').value = d.supabaseUrl || '';
+    } catch (e) { console.error(e); }
+  }
+
+  async function saveMailSettings() {
+    try {
+      await api('/api/mail-settings/save', {
+        method: 'POST',
+        body: JSON.stringify({
+          mailOutProvider: document.getElementById('mailOutProvider').value,
+          mailFrom: document.getElementById('mailFrom').value.trim(),
+          brevoApiKey: document.getElementById('brevoApiKey').value.trim() || undefined,
+          mailInMode: document.getElementById('mailInMode').value
+        })
+      });
+      document.getElementById('mailStatusMsg').textContent = 'Configuración de correo guardada.';
+    } catch (e) { document.getElementById('mailStatusMsg').textContent = e.message; }
+  }
+
+  async function checkInboxNow() {
+    try {
+      const r = await api('/api/mail-settings/check-inbox', { method: 'POST' });
+      document.getElementById('mailStatusMsg').textContent = r.message;
+      await loadTickets();
+    } catch (e) { document.getElementById('mailStatusMsg').textContent = e.message; }
+  }
+
+  async function testDb() {
+    try {
+      const r = await api('/api/db-settings/test', {
+        method: 'POST',
+        body: JSON.stringify({
+          provider: document.getElementById('dbProvider').value,
+          supabaseUrl: document.getElementById('dbSbUrl').value.trim(),
+          supabaseKey: document.getElementById('dbSbKey').value.trim() || undefined
+        })
+      });
+      document.getElementById('dbStatusMsg').textContent = r.message;
+    } catch (e) { document.getElementById('dbStatusMsg').textContent = e.message; }
+  }
+
+  async function activateDb() {
+    try {
+      await api('/api/db-settings/activate', {
+        method: 'POST',
+        body: JSON.stringify({
+          provider: document.getElementById('dbProvider').value,
+          supabaseUrl: document.getElementById('dbSbUrl').value.trim(),
+          supabaseKey: document.getElementById('dbSbKey').value.trim() || undefined
+        })
+      });
+      document.getElementById('dbStatusMsg').textContent = 'Base de datos activada y guardada.';
+    } catch (e) { document.getElementById('dbStatusMsg').textContent = e.message; }
+  }
+
+  // Inicialización y auto-refresh cada 1 minuto
+  loadBranding();
+  setInterval(() => { if (TOKEN && CURRENT_USER) loadTickets(); }, 60 * 1000);
+</script>
+</body>
+</html>
