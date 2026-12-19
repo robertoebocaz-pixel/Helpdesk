@@ -1,0 +1,19 @@
+{
+  "name": "helpdesk-ti",
+  "version": "2.2.0",
+  "description": "Mesa de Servicio TI Multi-Motor (Supabase, SharePoint, Drive) con Correo Entrante/Saliente Configurable (Brevo, Gmail/SMTP, Microsoft 365)",
+  "main": "server.js",
+  "private": true,
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "express": "^4.18.2",
+    "imapflow": "^1.0.162",
+    "nodemailer": "^6.9.15"
+  }
+}
